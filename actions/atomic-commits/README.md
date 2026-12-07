@@ -111,7 +111,8 @@ warns no more. See [the skill](../../skills/atomic-commits/SKILL.md#6-stack-mech
 - `comment`, `true` by default: `false` leaves the report to the annotations and the job summary.
 - `exclude`: globs of the paths that no count of changed lines takes in, one a line, as git's
   `:(glob)` pathspecs match them. Its default is the list of [section 7][s7]: lockfiles, generated
-  code and vendored dependencies.
+  code, vendored dependencies, docs and tests. A list of a repository's own takes its place: one
+  that names its tests on other paths, or leaves Markdown in where Markdown is what it ships.
 
 ## What it cannot check
 

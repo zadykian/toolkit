@@ -21,10 +21,10 @@ description: "Use when implementing code changes in a git repo - deliver small, 
 6. Plan the split before writing code, then commit as you go. Never write everything first and split
    afterwards: after-the-fact splits produce commits that don't build.
 
-**Counting lines:** insertions + deletions (`git diff --numstat`), tests and docs included. Excluded
-only: lockfiles, generated code, test snapshots/golden files, vendored dependencies (see the
-pathspecs under "Verify"). Never meet the limit by moving tests into a later PR, excluding
-hand-written files, or compressing formatting.
+**Counting lines:** insertions + deletions (`git diff --numstat`). Tests and docs count none, so
+neither is cut to fit: they go in the commit of the code they cover. Nor do lockfiles, generated
+code or vendored dependencies (see the pathspecs under "Verify"). Never shrink a count by leaving
+out other hand-written files, or by compressing formatting.
 
 **Inseparable changes:** some changes cannot be cut into PRs of 500 lines that each leave `main`
 green, such as a migration from one language to another. Their PRs may exceed 500 lines. They still
@@ -248,15 +248,13 @@ From the top branch, before reporting:
 
 ```sh
 excl=(
-  ':(exclude,glob)**/go.sum'
-  ':(exclude,glob)**/*.pb.go'
-  ':(exclude,glob)**/*_gen.go'
-  ':(exclude,glob)**/*.g.cs'
-  ':(exclude,glob)**/*.Designer.cs'
-  ':(exclude,glob)**/*ModelSnapshot.cs'
-  ':(exclude,glob)**/package-lock.json'
-  ':(exclude,glob)**/packages.lock.json'
-  ':(exclude,glob)**/vendor/**'
+  ':(exclude,glob)**/go.sum' ':(exclude,glob)**/*.pb.go' ':(exclude,glob)**/*_gen.go'
+  ':(exclude,glob)**/*.g.cs' ':(exclude,glob)**/*.Designer.cs' ':(exclude,glob)**/*ModelSnapshot.cs'
+  ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/packages.lock.json'
+  ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/*.md' ':(exclude,glob)**/*_test.go'
+  ':(exclude,glob)**/*_test.py' ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*.spec.*'
+  ':(exclude,glob)**/*Tests.cs' ':(exclude,glob)**/*.Tests/**' ':(exclude,glob)**/test/**'
+  ':(exclude,glob)**/tests/**' ':(exclude,glob)**/testdata/**' ':(exclude,glob)**/__tests__/**'
 )
 
 # Size of every commit in the stack
@@ -295,6 +293,7 @@ Finish with each PR's branch, title, counted size, and commits (hash and subject
 couldn't follow and why.
 
 **Repository rules.** Every rule here holds in every repository. Its CLAUDE.md names only facts,
-such as the build and test commands that section 7 runs and the paths of its generated code.
+such as the build and test commands that section 7 runs, and the paths of its tests, docs and
+generated code.
 
 These rules apply unless the user explicitly asks for a single commit or a single PR.

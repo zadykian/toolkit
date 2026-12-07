@@ -110,6 +110,8 @@ skills, its warnings counted as errors, and `tools/layoutcheck`.
   `fix(pr-description):`. Where a skill and an action share a name, as `atomic-commits` and
   `banned-terms` do, the scope covers both. The hooks take `lint`, their bundle's name, and
   `actions/lib/` takes `lib`. A change across them takes none.
+- A size counts a skill's Markdown, which is what the toolkit ships: `rules.yml` leaves out the
+  lines of `tests/` alone.
 - Commits are signed, as `main`'s ruleset requires.
 
 ## How changes land

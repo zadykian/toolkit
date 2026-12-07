@@ -36,6 +36,10 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: ./actions/atomic-commits # zizmor: ignore[self-repository]
+        with:
+          # Markdown is what the toolkit ships, so its lines count toward a size, and the cases'
+          # alone count none.
+          exclude: tests/**
       - uses: ./actions/pr-description # zizmor: ignore[self-repository]
       - uses: ./actions/banned-terms # zizmor: ignore[self-repository]
         with:

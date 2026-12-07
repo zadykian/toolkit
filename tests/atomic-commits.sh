@@ -173,6 +173,21 @@ warns 'Commit `2222222 feat: add z` changes 600 lines'
 warns "#1 changes 802 lines in its commits"
 warnings 4
 
+# The default exclude leaves out the tests and the docs, and the code beside them counts.
+setup counts-no-test-or-doc-by-default
+commits 'feat: add y'
+answer repos/o/r/commits/1111111 '{"files": [{"filename": "a/b.go", "additions": 100, "deletions": 0},
+    {"filename": "a/b_test.go", "additions": 900, "deletions": 0},
+    {"filename": "tests/b.sh", "additions": 900, "deletions": 0},
+    {"filename": "web/b.test.ts", "additions": 900, "deletions": 0},
+    {"filename": "a/README.md", "additions": 900, "deletions": 0}]}'
+default=$(awk '/^    default: \|$/ { on = 1; next } on && !NF { exit } on { print $1 }' \
+    "$ROOT/actions/atomic-commits/action.yml")
+atomic EXCLUDE="$default"
+warnings 0
+atomic EXCLUDE='**/*.md'
+warns 'Commit `1111111 feat: add y` changes 2800 lines'
+
 # A pull request's size is the sum of its commits' counts: a mechanical commit counts none, and a
 # merge commit none. A temporary commit counts, as folding it in keeps its lines. The size reads the
 # commits that GitHub lists alone.
