@@ -156,21 +156,21 @@ warnings 2
 # The paths that EXCLUDE matches count for nothing, and a body that says mechanical exempts all.
 setup warns-on-a-large-commit
 commits 'feat: add y' 'feat: add z' $'refactor: rename w\n\nA Mechanical rename.' 'feat: add v'
-answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 60, "deletions": 41}]}'
-answer repos/o/r/commits/2222222 '{"files": [{"filename": "a", "additions": 50, "deletions": 50},
+answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 260, "deletions": 41}]}'
+answer repos/o/r/commits/2222222 '{"files": [{"filename": "a", "additions": 150, "deletions": 150},
     {"filename": "go.sum", "additions": 500, "deletions": 0},
     {"filename": "x/vendor/y.go", "additions": 500, "deletions": 0}]}'
-answer repos/o/r/commits/3333333 '{"files": [{"filename": "a", "additions": 300, "deletions": 0}]}'
+answer repos/o/r/commits/3333333 '{"files": [{"filename": "a", "additions": 900, "deletions": 0}]}'
 answer repos/o/r/commits/4444444 \
-    '{"files": [{"filename": "a", "additions": 100, "deletions": 0}]}' \
+    '{"files": [{"filename": "a", "additions": 300, "deletions": 0}]}' \
     '{"files": [{"filename": "b", "additions": 1, "deletions": 0}]}'
 atomic
-warns 'Commit `1111111 feat: add y` changes 101 lines, and its body does not say `mechanical`.'
-warns 'Commit `4444444 feat: add v` changes 101 lines'
+warns 'Commit `1111111 feat: add y` changes 301 lines, and its body does not say `mechanical`.'
+warns 'Commit `4444444 feat: add v` changes 301 lines'
 warnings 2
 atomic EXCLUDE=go.sum
-warns 'Commit `2222222 feat: add z` changes 600 lines'
-warns "#1 changes 802 lines in its commits"
+warns 'Commit `2222222 feat: add z` changes 800 lines'
+warns "#1 changes 1402 lines in its commits"
 warnings 4
 
 # The default exclude leaves out the tests and the docs, and the code beside them counts.
@@ -193,23 +193,23 @@ warns 'Commit `1111111 feat: add y` changes 2800 lines'
 # commits that GitHub lists alone.
 setup warns-on-a-large-pull-request
 commits 'feat: add y' 'feat: add z' $'refactor: rename w\n\nA mechanical rename.' 'fixup! feat: add y'
-answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 100, "deletions": 0}]}'
-answer repos/o/r/commits/2222222 '{"files": [{"filename": "b", "additions": 51, "deletions": 49},
+answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 300, "deletions": 0}]}'
+answer repos/o/r/commits/2222222 '{"files": [{"filename": "b", "additions": 151, "deletions": 149},
     {"filename": "go.sum", "additions": 900, "deletions": 0}]}'
 answer repos/o/r/commits/3333333 '{"files": [{"filename": "a", "additions": 976, "deletions": 0}]}'
-answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 100, "deletions": 0}]}'
+answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 400, "deletions": 0}]}'
 atomic
 warnings 1
-answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 301, "deletions": 0}]}'
+answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 401, "deletions": 0}]}'
 atomic
-warns '#1 changes 501 lines in its commits, against `main`.'
-warns 'title=atomic-commits%3A The pull request is over 500 changed lines::'
+warns '#1 changes 1001 lines in its commits, against `main`.'
+warns 'title=atomic-commits%3A The pull request is over 1000 changed lines::'
 warnings 2
 
 setup counts-no-lines-of-a-merge-commit
 answer repos/o/r/pulls/1/commits '[{"sha": "abcdef0", "parents": [{}, {}],
     "commit": {"message": "Merge branch '\''main'\'' into feat"}}]'
-answer repos/o/r/commits/abcdef0 '{"files": [{"filename": "a", "additions": 600, "deletions": 0}]}'
+answer repos/o/r/commits/abcdef0 '{"files": [{"filename": "a", "additions": 1600, "deletions": 0}]}'
 answer repos/o/r/commits/abcdef0/pulls '[]'
 atomic
 warnings 1

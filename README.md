@@ -10,7 +10,7 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 
 | Bundle | Skill           | Run as                               | What it does                          |
 | ------ | --------------- | ------------------------------------ | ------------------------------------- |
-| flow   | atomic-commits  | by Claude as it commits              | Small commits, stacks of small PRs    |
+| flow   | atomic-commits  | by Claude as it commits              | Atomic commits, a PR for each purpose |
 | flow   | issue           | `/flow:issue [topic]`                | Plans a change, then files the issue  |
 | flow   | ci              | by Claude as it edits a workflow     | Short and long jobs, stacks in turn   |
 | flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases |

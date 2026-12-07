@@ -72,10 +72,10 @@ report_start atomic-commits
 skill=$(file_url skills/atomic-commits/SKILL.md)
 messages=$skill#3-commit-messages-conventional-commits-100
 # The skill fixes these, and no input changes them: the types of a header, at $messages, and
-# the most changed lines of a commit and of a pull request, and the most pull requests of a
-# stack, at $skill#hard-rules.
+# the changed lines past which a commit or a pull request takes a finding, and the most pull
+# requests of a stack, at $skill#hard-rules.
 types='feat fix refactor perf test docs style build ci chore revert'
-max_commit_lines=100 max_pr_lines=500 max_stack_prs=5
+max_commit_lines=300 max_pr_lines=1000 max_stack_prs=5
 # The pull request's base, and its stack's, which is its own outside a stack.
 pull=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '[.base.ref, .commits // 0, .stack.size // 0,
     .draft // false, .stack.base.ref // .base.ref, .base.repo.default_branch, .head.ref // "-",
@@ -123,17 +123,18 @@ rule merge 'A merge commit' "$skill#6-stack-mechanics-git--238" "Rebase the bran
 rebase --update-refs origin/$base\`. Then push it with \`git push --force-with-lease\`."
 rule commit-count 'More commits than GitHub lists' "$skill#5-choose-pr-boundaries" \
     "Split the pull request into a stack of smaller ones, as sections 5 and 6 of the skill say."
-rule commit-size "A commit is over $max_commit_lines changed lines" "$skill#hard-rules" "Split it \
-into commits of one logical change each, of $max_commit_lines changed lines at most. A purely \
-mechanical commit, such as a rename, a move, formatting or regenerated code, may be larger where \
-its body says so: \`mechanical\`. $reword"
-rule pr-size "The pull request is over $max_pr_lines changed lines" "$skill#hard-rules" "Split it \
-into a stack of pull requests, each of $max_pr_lines changed lines at most against its own base. \
-Section 5 of the skill says where to cut it, and section 6 how to stack the branches."
-rule pr-stack-size "The stack holds over $max_stack_prs pull requests" "$skill#hard-rules" "Land \
-$max_stack_prs of them at most as one stack, and split the rest of the work into sub-issues of its \
-issue, each landing as a stack of its own. An inseparable change, such as a migration to another \
-language, takes fewer and larger pull requests instead."
+rule commit-size "A commit is over $max_commit_lines changed lines" "$skill#hard-rules" "Look for \
+a second logical change in it, and split it there. Where it holds one alone, keep it whole, and \
+accept the finding by a footer of the description: \`Accepts: atomic-commits commit-size: REASON\`. \
+A purely mechanical commit, such as a rename, a move, formatting or regenerated code, counts none \
+where its body says so: \`mechanical\`. $reword"
+rule pr-size "The pull request is over $max_pr_lines changed lines" "$skill#hard-rules" "Look for a \
+seam between two purposes, as section 5 of the skill names them, and cut it there into a stack, as \
+section 6 says. Where it holds one purpose alone, keep it whole, and accept the finding by a footer \
+of the description: \`Accepts: atomic-commits pr-size: REASON\`."
+rule pr-stack-size "The stack holds over $max_stack_prs pull requests" "$skill#hard-rules" "A stack \
+this long holds several purposes, or cuts one too thin. Join the pull requests that share a \
+purpose, or split the issue into sub-issues by purpose, each landing as a stack of its own."
 stack=$skill#6-stack-mechanics-git--238
 rule pr-stack-base 'A ready pull request on a stack yet to land' "$stack" \
     "Hold it as a draft until the stack below lands, so that CI runs its long jobs on one stack at \

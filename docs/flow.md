@@ -6,13 +6,14 @@ land the stack of pull requests by GitHub's merge. The bundle is `flow@zadykian`
 
 ## atomic-commits
 
-Has Claude deliver a change as small, self-contained [Conventional Commits][cc], each of which
-builds and passes the tests. A change over 500 lines becomes a stack of pull requests, each of
-which leaves `main` green. A stack holds 5 at most and closes only the issues that planned it, so
-larger work splits into sub-issues, each a stack of its own. An inseparable change, such as a
-migration to another language, may take pull requests over 500 lines instead. Claude uses it as it
-commits in a git repository, or as `/flow:atomic-commits`. To link a stack on GitHub, it needs
-`gh`, logged in, with the `github/gh-stack` extension.
+Has Claude deliver a change as self-contained [Conventional Commits][cc], each of which builds
+and passes the tests. A pull request is one purpose: the behavior its issue plans, with its tests
+and docs. Only a change with seams becomes a stack, each pull request of which leaves `main` green.
+A stack holds 5 at most and closes only the issues that planned it, so larger work splits into
+sub-issues by purpose. A size cuts nothing: a commit over 300 lines, or a pull request over 1000,
+asks for a seam, and stays whole where it has none. Tests and docs count toward neither. Claude
+uses it as it commits in a git repository, or as `/flow:atomic-commits`. To link a stack on GitHub,
+it needs `gh`, logged in, with the `github/gh-stack` extension.
 
 A pull request's description opens with its title, word for word, in its one level-1 heading,
 `# {NAME}`. Then come `## Problem`, one to three sentences, and `## Changes`, bullets by behavior.
@@ -35,7 +36,7 @@ jobs on one stack at a time, as [ci](#ci) gates them.
 Every rule of the skill holds in every repository: the header, its types and scopes, and the
 body. So do the pull request's title and description, the size limits, the plan and the stack. The
 repository's CLAUDE.md names only facts, such as its build and test commands and the paths of its
-generated code.
+tests, docs and generated code.
 
 ## issue
 

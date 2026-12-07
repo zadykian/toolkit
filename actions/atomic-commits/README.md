@@ -71,12 +71,14 @@ Each commit's place in the branch:
 
 Either finding is the commit's only one, as its fix folds the commit in or drops it.
 
-The sizes, as [the hard rules][rules] set them:
+The sizes, as [the hard rules][rules] set them. A size asks whether a commit holds one logical
+change, or a pull request one purpose. One that does stays whole, and
+[accepts](#accepting-a-finding) the finding with its reason:
 
-- `commit-size`: a commit changes 100 lines at most, its insertions and deletions in the paths
-  that `exclude` does not match. A purely mechanical commit, such as a rename, may be larger where
-  its body says `mechanical`.
-- `pr-size`: the pull request changes 500 lines at most, as the sum of its commits' counts, in the
+- `commit-size`: a commit changes over 300 lines, its insertions and deletions in the paths that
+  `exclude` does not match. A purely mechanical commit, such as a rename, counts none where its
+  body says `mechanical`.
+- `pr-size`: the pull request changes over 1000 lines, as the sum of its commits' counts, in the
   paths that `exclude` does not match. A commit that says `mechanical` counts none, and a merge
   commit none. A temporary commit counts its lines, as folding it in keeps them. Past the 250
   commits that GitHub lists, the sum reads the listed commits alone, and `commit-count` says so.
@@ -118,8 +120,8 @@ warns no more. See [the skill](../../skills/atomic-commits/SKILL.md#6-stack-mech
 
 It reads what GitHub's API says of the commits, and runs none of their code. So it cannot check
 that each commit builds and passes the tests on its own, or that it holds one logical change, as
-[the hard rules][rules] say. The review of each commit checks those. Nor can it tell an
-inseparable change, whose pull requests may exceed 500 lines, so `pr-size` warns on those too.
+[the hard rules][rules] say. The review of each commit checks those. Nor can it tell one purpose
+from two, so `pr-size` warns on a large pull request that is whole too.
 
 [skill]: ../../skills/atomic-commits/SKILL.md
 [rules]: ../../skills/atomic-commits/SKILL.md#hard-rules
