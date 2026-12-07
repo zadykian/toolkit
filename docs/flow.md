@@ -63,8 +63,9 @@ confidentiality check.
 Has Claude write a repository's GitHub Actions workflows so that CI's load stays low. A short job
 takes 15 minutes at most on one hosted Linux runner, and runs on every pull request, a draft too.
 A long job runs on a ready pull request alone, the top of a stack on the default branch, and on
-each push to that branch. So a stack takes the runners once, and a stack on another stack waits
-as drafts for its turn. Claude uses the skill as it writes or edits a workflow, or as `/flow:ci`.
+each push to that branch. So a stack takes the runners once, and so does an umbrella's work, on
+its integration branch's pull request. Claude uses the skill as it writes or edits a workflow, or
+as `/flow:ci`.
 
 The skill gives:
 
