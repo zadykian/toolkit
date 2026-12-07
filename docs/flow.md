@@ -27,11 +27,11 @@ In CI, the toolkit's [`atomic-commits` action][ac-action] warns on a pull reques
 size, stack or title break the skill's rules, and the [`pr-description` action][pd-action] on its
 description. Both only warn: neither blocks the merge.
 
-A stack's pull requests open as drafts and are linked. Those of a stack on `main` are then marked
-ready, bottom first. So are those on an integration branch whose pull request into `main` is a
-draft. A stack on another, ready stack rests on its head branch, and stays a draft until the one
-below lands. Then it moves onto that stack's base by a rebase and goes ready. So CI runs its long
-jobs on one stack at a time, as [ci](#ci) gates them.
+A stack's pull requests open as drafts and are linked, then marked ready, bottom first. One stack
+is open at a time: none rests on a stack yet to land. An umbrella issue's sub-issues land on its
+[integration branch][integration] instead, where Claude merges each once its checks pass. That
+branch lands on `main` by one pull request, a draft until the last sub-issue merges. So CI runs
+its long jobs on one stack at a time, as [ci](#ci) gates them.
 
 Every rule of the skill holds in every repository: the header, its types and scopes, and the
 body. So do the pull request's title and description, the size limits, the plan and the stack. The
@@ -129,6 +129,7 @@ publishes release files.
 [pd-action]: ../actions/pr-description
 [is-action]: ../actions/issue
 [pr-template]: ../skills/atomic-commits/pull_request_template.md
+[integration]: ../skills/atomic-commits/integration-branch.md
 [issue-form]: ../skills/issue/change.yml
 [gh-stack]: https://github.com/github/gh-stack
 [ruleset-main]: ../skills/repo-settings/main.json

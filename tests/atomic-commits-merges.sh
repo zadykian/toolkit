@@ -34,6 +34,35 @@ warns "Commit \`fffffff Merge branch 'x'\` is a merge commit, of 2 parents."
 warns 'Commit `ddddddd feat: add d` changes 400 lines'
 warnings 3
 
+# An integration branch catches up by a merge of its base, as a rebase would rewrite its landed
+# merges. Beside one, a merge of a commit that the base holds takes no finding, and another does.
+setup passes-a-merge-of-the-base-into-an-integration-branch
+answer repos/o/r/pulls/1/commits '[
+    {"sha": "aaaaaaa", "parents": [{}], "commit": {"message": "Add a"}},
+    {"sha": "ccccccc", "parents": [{"sha": "0000000"}, {}], "commit": {"message": "Merge pull request #7"}},
+    {"sha": "ddddddd", "parents": [{"sha": "ccccccc"}, {"sha": "9999999"}], "commit": {"message": "Merge main"}},
+    {"sha": "eeeeeee", "parents": [{"sha": "ddddddd"}, {"sha": "8888888"}], "commit": {"message": "Merge x"}}]'
+answer repos/o/r/commits/ccccccc/pulls '[{"number": 7, "merged_at": "2026-01-01T00:00:00Z",
+    "base": {"ref": "feat"}}]'
+answer repos/o/r/commits/ddddddd/pulls '[]'
+answer repos/o/r/commits/eeeeeee/pulls '[]'
+answer repos/o/r/compare/0000000...ccccccc '{"commits": [{"sha": "aaaaaaa"}, {"sha": "ccccccc"}]}'
+answer repos/o/r/compare/main...9999999 '{"ahead_by": 0}'
+answer repos/o/r/compare/main...8888888 '{"ahead_by": 2}'
+atomic
+warns 'Commit `eeeeeee Merge x` is a merge commit, of 2 parents.'
+warnings 1
+
+# A stack catches up by a rebase: with no landed merge beside it, a merge of the base is a finding,
+# and the check asks nothing of its second parent.
+setup warns-on-a-merge-of-the-base-outside-an-integration-branch
+answer repos/o/r/pulls/1/commits '[
+    {"sha": "ddddddd", "parents": [{"sha": "ccccccc"}, {"sha": "9999999"}], "commit": {"message": "Merge main"}}]'
+answer repos/o/r/commits/ddddddd/pulls '[]'
+atomic
+warns 'Commit `ddddddd Merge main` is a merge commit, of 2 parents.'
+warnings 1
+
 # gh stack merge lands a stack under one merge commit, which commits/SHA/pulls lists for its bottom
 # pull request alone. The commits of the upper ones come in with it, and take no finding.
 setup passes-a-stack-landed-under-one-merge

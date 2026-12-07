@@ -17,8 +17,9 @@ description: "Use when implementing code changes in a git repo - deliver self-co
    it whole, and accept the finding with the reason (section 6). A PR's size is the sum of its
    commits' counts, where a merge commit counts none. Nor do purely mechanical commits (rename,
    move, formatting, regenerated code), where their body says `mechanical`, capitalized or not.
-5. No stack exceeds 5 PRs, and each closes only the issues that planned it. Work that takes more
-   holds several purposes: it splits into sub-issues by purpose, as `issue` files them.
+5. No stack exceeds 5 PRs, and each closes only the issues that planned it. One stack is open at a
+   time: none rests on a stack yet to land. Work that takes more holds several purposes: it splits
+   into sub-issues by purpose, as `issue` files them, on one integration branch (section 6).
 6. Plan the cut before writing code, then commit as you go. Never write everything first and split
    afterwards: after-the-fact splits produce commits that don't build.
 
@@ -186,8 +187,7 @@ main ← feat/retry-1-gateway ← feat/retry-2-checkout
 - Always edit from the top branch. To change a commit in a lower PR, make a `--fixup` commit on the
   top branch and run `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash --update-refs main`; this
   rewrites the stack and moves every branch ref.
-- A PR holds no merge commit, bar one that landed a PR into its head branch, as an integration
-  branch's PR does. That merge and the commits it brought in take no finding. Catch up with `main`
+- A PR holds no merge commit, bar those of an integration branch's own PR. Catch up with `main`
   by rebasing from the top branch, never by merging it in:
   `git fetch origin && git rebase --update-refs origin/main`.
 - Push and open PRs only when the user asked for it. Push each branch with
@@ -197,11 +197,12 @@ main ← feat/retry-1-gateway ← feat/retry-2-checkout
 - Link the open PRs as one stack, bottom first:
   `gh stack link feat/retry-1-gateway feat/retry-2-checkout`. It needs gh's
   stack extension: `gh extension install github/gh-stack`.
-- Only a stack on a branch that no ready PR heads, such as `main` or an integration branch, goes
-  ready. Run `gh pr ready <number>` on each PR, bottom first, as only an event after the link
-  names its stack. One PR alone on such a branch opens ready. A stack the user holds stays a draft.
-- A stack on another stack, on a ready PR's head branch, stays a draft: CI runs one stack's long
-  jobs at a time. Once the stack below lands, rebase it onto that stack's base, and mark it ready.
+- Run `gh pr ready <number>` on each PR, bottom first, as only an event after the link names its
+  stack. One PR alone opens ready. A stack the user holds stays a draft.
+- A stack rests on `main`, never on a stack yet to land: wait for that one, then branch from where
+  it landed. An umbrella's sub-issues don't wait: each lands on the umbrella's integration branch,
+  where you merge it yourself. Read [integration-branch.md](integration-branch.md), beside this
+  file, before the first of them.
 - Once a lower PR lands, GitHub retargets the next one and rebases the rest. Before editing again,
   fetch them and move each local branch to its remote one, the top branch last: `git fetch origin`,
   then `git switch -C <branch> origin/<branch>` for each.
@@ -279,8 +280,7 @@ git rebase --exec '<build && test>' main
 
 If the suite is slow, run build plus affected tests per commit, and the full suite on each PR's tip.
 If `--exec` stops on a commit, fix that commit (`git commit --amend`), then `git rebase --continue`.
-If a header doesn't conform, fix it before reporting. If a size is over its mark, answer its
-question, as hard rule 4 says.
+Fix a header that doesn't conform before reporting, and answer a size's question (hard rule 4).
 
 In CI, the toolkit's [`atomic-commits`][ac-action] and [`pr-description`][pd-action] actions warn
 on a PR that breaks these rules. Neither blocks the merge.

@@ -138,6 +138,7 @@ answer repos/o/r/pulls/1 "$(pull '{"draft": true, "base": {"ref": "feat/x-1"}}')
 answer repos/o/r/pulls/1/commits '[{"sha": "abcdef0123", "parents": [{}, {}],
     "commit": {"message": "Merge branch '\''main'\'' into feat"}}]'
 answer repos/o/r/commits/abcdef0123/pulls '[]'
+answer 'repos/o/r/pulls?state=open&head=o:feat/x-1' '[]'
 atomic
 warns "Commit \`abcdef0 Merge branch 'main' into feat\` is a merge commit, of 2 parents."
 warnings 1
@@ -226,37 +227,36 @@ warns 'title=atomic-commits%3A The stack holds over 5 pull requests::'
 warns '#1 stands in a stack of 6 pull requests.'
 warnings 1
 
-# Only a stack on a branch that no open pull request heads goes ready. Outside a stack, the pull
-# request's own base stands for the stack's.
-setup warns-on-a-ready-pull-request-on-a-stack-yet-to-land
+# One stack is open at a time, a draft or not: none rests on the head branch of a pull request
+# that is yet to land off the default branch. Outside a stack, the pull request's own base stands
+# for the stack's.
+setup warns-on-a-pull-request-on-a-stack-yet-to-land
 commits 'feat: add y'
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "feat/x-1"},
     "stack": {"size": 2, "position": 2, "base": {"ref": "main"}}}')"
 atomic
 warnings 0
-above='"stack": {"size": 2, "position": 1, "base": {"ref": "feat/x-5"}}'
-answer repos/o/r/pulls/1 "$(pull "{\"draft\": true, $above}")"
+answer repos/o/r/pulls/1 "$(pull '{"draft": true,
+    "stack": {"size": 2, "position": 1, "base": {"ref": "feat/x-5"}}}')"
+answer 'repos/o/r/pulls?state=open&head=o:feat/x-5' '[{"number": 5, "base": {"ref": "feat/x-4"}}]'
 atomic
-warnings 0
-answer repos/o/r/pulls/1 "$(pull "{\"draft\": false, $above}")"
-answer 'repos/o/r/pulls?state=open&head=o:feat/x-5' '[{"number": 5, "draft": false}]'
-atomic
-warns 'title=atomic-commits%3A A ready pull request on a stack yet to land::'
-warns '#1 is ready for review, but it rests on `feat/x-5`, the head branch of #5, ready too.'
+warns 'title=atomic-commits%3A A pull request on a stack yet to land::'
+warns '#1 rests on `feat/x-5`, the head branch of #5, which is yet to land on `feat/x-4`.'
 warnings 1
-summarizes 'gh pr ready 1 --undo'
+summarizes 'gh pr edit 1 --base <branch>'
+summarizes '/skills/atomic-commits/integration-branch.md'
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "feat/x-1"}}')"
-answer 'repos/o/r/pulls?state=open&head=o:feat/x-1' '[{"number": 4, "draft": false}]'
+answer 'repos/o/r/pulls?state=open&head=o:feat/x-1' '[{"number": 4, "base": {"ref": "feat/x-0"}}]'
 atomic
-warns '#1 is ready for review, but it rests on `feat/x-1`, the head branch of #4, ready too.'
+warns '#1 rests on `feat/x-1`, the head branch of #4, which is yet to land on `feat/x-0`.'
 warnings 1
-# An integration branch heads no pull request, or a draft one into the default branch.
+# An integration branch heads no pull request, or its own into the default branch.
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "feature/x"},
     "stack": {"size": 2, "position": 1, "base": {"ref": "feature/x"}}}')"
 answer 'repos/o/r/pulls?state=open&head=o:feature/x' '[]'
 atomic
 warnings 0
-answer 'repos/o/r/pulls?state=open&head=o:feature/x' '[{"number": 3, "draft": true}]'
+answer 'repos/o/r/pulls?state=open&head=o:feature/x' '[{"number": 3, "base": {"ref": "main"}}]'
 atomic
 warnings 0
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "dev", "repo": {"default_branch": "dev"}}}')"

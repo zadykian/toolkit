@@ -78,10 +78,9 @@ types='feat fix refactor perf test docs style build ci chore revert'
 max_commit_lines=300 max_pr_lines=1000 max_stack_prs=5
 # The pull request's base, and its stack's, which is its own outside a stack.
 pull=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '[.base.ref, .commits // 0, .stack.size // 0,
-    .draft // false, .stack.base.ref // .base.ref, .base.repo.default_branch, .head.ref // "-",
-    .title] |
+    .stack.base.ref // .base.ref, .base.repo.default_branch, .head.ref // "-", .title] |
     map(tostring) | join(" ")')
-read -r base total linked draft trunk default head title <<<"$pull"
+read -r base total linked trunk default head title <<<"$pull"
 header_form="^(${types// /|})(\([a-z0-9._/-]+\))?!?: [^ ]"
 # How to reword a commit, as section 4 of the skill says.
 reword=$(
@@ -134,12 +133,14 @@ section 6 says. Where it holds one purpose alone, keep it whole, and accept the 
 of the description: \`Accepts: atomic-commits pr-size: REASON\`."
 rule pr-stack-size "The stack holds over $max_stack_prs pull requests" "$skill#hard-rules" "A stack \
 this long holds several purposes, or cuts one too thin. Join the pull requests that share a \
-purpose, or split the issue into sub-issues by purpose, each landing as a stack of its own."
+purpose, or split the issue into sub-issues by purpose, each landing on one integration branch."
 stack=$skill#6-stack-mechanics-git--238
-rule pr-stack-base 'A ready pull request on a stack yet to land' "$stack" \
-    "Hold it as a draft until the stack below lands, so that CI runs its long jobs on one stack at \
-a time: \`gh pr ready $PR --undo\`. Then rebase it onto the branch that stack landed on, push it, \
-and mark it ready again: \`gh pr ready $PR\`."
+rule pr-stack-base 'A pull request on a stack yet to land' "$stack" "Open one stack at a time. \
+Wait until the one below lands, then rebase this one onto the branch it landed on, and retarget \
+it: \`gh pr edit $PR --base <branch>\`. An umbrella's sub-issues wait for none: each lands on the \
+umbrella's integration branch, as [integration-branch.md]($(
+    file_url skills/atomic-commits/integration-branch.md
+)) says."
 rule pr-title 'The PR title is not a Conventional Commits header' "$stack" "Retitle it as a \
 commit header, as the commit that lands the pull request carries its title: \
 \`gh pr edit $PR --title '<type>(<scope>): <description>'\`."
@@ -153,8 +154,9 @@ header "The PR title \`$title\`" "$title" pr-title
 # lines of its message.
 commits=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits?per_page=100" --jq '.[] | {sha,
     parents: (.parents | length), first: (.parents[0].sha // "-"),
+    second: (.parents[1].sha // "-"),
     lines: (.commit.message | sub("\\s+$"; "") | split("\n"))} |
-    "\(.sha) \(.parents) \(.lines | length) \(.first)", .lines[]')
+    "\(.sha) \(.parents) \(.lines | length) \(.first) \(.second)", .lines[]')
 [ -n "$commits" ] || cannot_check 'GitHub lists none of its commits.'
 # A merge commit that landed a pull request into this one's head branch, as an integration
 # branch's pull request holds, takes no finding. Nor do the commits that it brought in: its own run
@@ -162,17 +164,32 @@ commits=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits?per_page=100" --jq
 # and commits/SHA/pulls lists its bottom pull request alone, so compare lists what the merge
 # brought in, from its first parent.
 declare -A landed=()
-while read -r sha parents count first; do
+others=()
+while read -r sha parents count first second; do
     for ((i = 0; i < count; i++)); do IFS= read -r _; done
     [ "$parents" -gt 1 ] || continue
     pulls=$(gh api "repos/$GH_REPO/commits/$sha/pulls")
-    jq -e --arg head "$head" 'any(.[]; .merged_at != null and .base.ref == $head)' \
-        <<<"$pulls" >/dev/null || continue
+    if ! jq -e --arg head "$head" 'any(.[]; .merged_at != null and .base.ref == $head)' \
+        <<<"$pulls" >/dev/null; then
+        others+=("$sha $second")
+        continue
+    fi
     brought=$(gh api --paginate "repos/$GH_REPO/compare/$first...$sha?per_page=100" \
         --jq '.commits[].sha')
     while read -r inner; do landed[$inner]=1; done <<<"$brought"
     landed[$sha]=1
 done <<<"$commits"
+# An integration branch catches up with its base by a merge, as a rebase would rewrite the landed
+# merges, which GitHub signed. So beside a landed merge, a merge of a commit that the base holds
+# takes no finding either.
+if [ "${#landed[@]}" -gt 0 ]; then
+    for other in "${others[@]}"; do
+        read -r sha second <<<"$other"
+        [ "$second" != - ] || continue
+        ahead=$(gh api "repos/$GH_REPO/compare/$base...$second" --jq .ahead_by)
+        [ "$ahead" != 0 ] || landed[$sha]=1
+    done
+fi
 # A commit to fold in or rebase away gets that finding alone.
 temporary='^((fixup|squash|amend)!|wip([^[:alnum:]]|$))'
 listed=0 breaking='' pr_lines=0
@@ -219,13 +236,13 @@ fi
 # is not counted.
 [ "$linked" -le "$max_stack_prs" ] ||
     finding pr-stack-size "#$PR stands in a stack of $linked pull requests."
-# A stack on another stack waits as a draft while the one below is ready, so that CI runs one
-# stack's long jobs at a time. A draft below, such as an integration branch's into the default
-# branch, runs none, and nothing below a long-lived branch runs them either.
-if ! $draft && [ "$trunk" != "$default" ]; then
+# One stack is open at a time. It rests on the default branch, on a long-lived branch, which heads
+# no pull request, or on an integration branch, whose own pull request is into the default branch.
+if [ "$trunk" != "$default" ]; then
     below=$(gh api -X GET "repos/$GH_REPO/pulls" -f state=open -f "head=${GH_REPO%%/*}:$trunk" \
-        --jq 'map(select(.draft | not)) | .[0].number // empty')
-    [ -z "$below" ] || finding pr-stack-base \
-        "#$PR is ready for review, but it rests on \`$trunk\`, the head branch of #$below, ready too."
+        --jq '.[0] | select(.) | "\(.number) \(.base.ref)"')
+    read -r below under <<<"$below"
+    [ -z "$below" ] || [ "$under" = "$default" ] || finding pr-stack-base \
+        "#$PR rests on \`$trunk\`, the head branch of #$below, which is yet to land on \`$under\`."
 fi
 report_finish
