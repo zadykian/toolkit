@@ -113,7 +113,7 @@ with a token that administers the repository:
 The settings:
 
 - the merge: merge commits alone, with no squash, no rebase merge and no "Update branch" button,
-  and merged branches deleted, which retargets the stack above;
+  and merged branches deleted, which retargets the rest of a stack;
 - Actions: a token that reads by default, and approves no pull request;
 - a ruleset on the default branch, [main.json][ruleset-main]. It requires signed commits, pull
   requests by the merge method alone with their conversations resolved, and the short jobs of
