@@ -94,7 +94,7 @@ links() {
 
 setup holds-the-cap-of-a-commit
 agree "$(values "$check_ac" '^max_commit_lines=([0-9]+)')" \
-    "$(values "$skill_ac" 'Target ≤ ([0-9]+) changed lines per commit')"
+    "$(values "$skill_ac" 'A commit over ([0-9]+) counted lines')"
 
 setup holds-the-word-of-a-mechanical-commit
 word=$(values "$skill_ac" 'their body says `([a-z]+)`')
@@ -104,7 +104,7 @@ agree "$(values "$check_ac" 'its body does not say \\`([a-z]+)\\`')" "$word"
 
 setup holds-the-cap-of-a-pull-request
 agree "$(values "$check_ac" ' max_pr_lines=([0-9]+) ')" \
-    "$(values "$skill_ac" 'No PR exceeds ([0-9]+) changed lines')"
+    "$(values "$skill_ac" ' a PR over ([0-9]+) two purposes')"
 
 setup holds-the-cap-of-a-stack
 agree "$(values "$check_ac" ' max_stack_prs=([0-9]+)$')" \

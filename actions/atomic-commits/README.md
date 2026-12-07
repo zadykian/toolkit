@@ -36,7 +36,7 @@ jobs:
 Pin it by the full hash of a version tag's commit, as the repository's
 [README](../../README.md#versions) says. `pull-requests: write` lets it comment, `checks: read` lets
 it leave out the warnings that another run on the head shows. The `edited` type checks the title
-again once it changes, and `ready_for_review` the stack's base once a draft goes ready. It reads
+again once it changes, and `ready_for_review` the stack once a draft goes ready. It reads
 the pull request through GitHub's API alone and checks out nothing, so it runs none of the pull
 request's code.
 
@@ -68,15 +68,19 @@ Each commit's place in the branch:
   that landed a pull request into the head branch, as `commits/SHA/pulls` lists it, is no finding.
   Nor are the commits that merge brought in, a whole stack's under `gh stack merge`. Their lines
   count toward no size, as their own runs checked them. Only their `!` asks one of the title.
+  Beside such a merge, one of a commit that the base holds is no finding either. An integration
+  branch catches up by it, as a rebase would rewrite its landed merges.
 
 Either finding is the commit's only one, as its fix folds the commit in or drops it.
 
-The sizes, as [the hard rules][rules] set them:
+The sizes, as [the hard rules][rules] set them. A size asks whether a commit holds one logical
+change, or a pull request one purpose. One that does stays whole, and
+[accepts](#accepting-a-finding) the finding with its reason:
 
-- `commit-size`: a commit changes 100 lines at most, its insertions and deletions in the paths
-  that `exclude` does not match. A purely mechanical commit, such as a rename, may be larger where
-  its body says `mechanical`.
-- `pr-size`: the pull request changes 500 lines at most, as the sum of its commits' counts, in the
+- `commit-size`: a commit changes over 300 lines, its insertions and deletions in the paths that
+  `exclude` does not match. A purely mechanical commit, such as a rename, counts none where its
+  body says `mechanical`.
+- `pr-size`: the pull request changes over 1000 lines, as the sum of its commits' counts, in the
   paths that `exclude` does not match. A commit that says `mechanical` counts none, and a merge
   commit none. A temporary commit counts its lines, as folding it in keeps them. Past the 250
   commits that GitHub lists, the sum reads the listed commits alone, and `commit-count` says so.
@@ -85,10 +89,10 @@ The sizes, as [the hard rules][rules] set them:
 
 The pull request's stack, as [section 6][s6] sets it:
 
-- `pr-stack-base`: a pull request that is ready for review rests on no ready pull request's head
-  branch. That is its stack's base, or its own base outside a stack. It may be the default branch,
-  or an integration branch whose pull request into the default branch is a draft. A stack on
-  another stack stays a draft until the one below lands, so a draft gets no finding.
+- `pr-stack-base`: one stack is open at a time, so a pull request, a draft too, rests on no stack
+  yet to land. It rests on its stack's base, or on its own base outside a stack. That is the
+  default branch, a branch that heads no open pull request, or an integration branch, whose own
+  pull request is into the default branch.
 
 The pull request's title, as [section 6][s6] sets it:
 
@@ -111,14 +115,15 @@ warns no more. See [the skill](../../skills/atomic-commits/SKILL.md#6-stack-mech
 - `comment`, `true` by default: `false` leaves the report to the annotations and the job summary.
 - `exclude`: globs of the paths that no count of changed lines takes in, one a line, as git's
   `:(glob)` pathspecs match them. Its default is the list of [section 7][s7]: lockfiles, generated
-  code and vendored dependencies.
+  code, vendored dependencies, docs and tests. A list of a repository's own takes its place: one
+  that names its tests on other paths, or leaves Markdown in where Markdown is what it ships.
 
 ## What it cannot check
 
 It reads what GitHub's API says of the commits, and runs none of their code. So it cannot check
 that each commit builds and passes the tests on its own, or that it holds one logical change, as
-[the hard rules][rules] say. The review of each commit checks those. Nor can it tell an
-inseparable change, whose pull requests may exceed 500 lines, so `pr-size` warns on those too.
+[the hard rules][rules] say. The review of each commit checks those. Nor can it tell one purpose
+from two, so `pr-size` warns on a large pull request that is whole too.
 
 [skill]: ../../skills/atomic-commits/SKILL.md
 [rules]: ../../skills/atomic-commits/SKILL.md#hard-rules

@@ -10,7 +10,7 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 
 | Bundle | Skill           | Run as                               | What it does                          |
 | ------ | --------------- | ------------------------------------ | ------------------------------------- |
-| flow   | atomic-commits  | by Claude as it commits              | Small commits, stacks of small PRs    |
+| flow   | atomic-commits  | by Claude as it commits              | Atomic commits, a PR for each purpose |
 | flow   | issue           | `/flow:issue [topic]`                | Plans a change, then files the issue  |
 | flow   | ci              | by Claude as it edits a workflow     | Short and long jobs, stacks in turn   |
 | flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases |
@@ -133,7 +133,7 @@ jobs:
 ```
 
 [Pin a release](#pin-a-release) says which hash to pin. The `edited` type checks the title and the
-description again once they change, and `ready_for_review` the stack's base once a draft goes
+description again once they change, and `ready_for_review` the stack once a draft goes
 ready. `pull-requests: write` lets each check keep its comment.
 The `concurrency` group cancels a pull request's older run once a newer event starts one, as the
 two would race to create each comment. Files changed shows the warnings of every run on the head,

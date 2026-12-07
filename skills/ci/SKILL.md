@@ -56,14 +56,14 @@ jobs:
 - **A draft** runs the short jobs alone. A stack opens as drafts, before its link, so its
   `opened` events name no stack: `ready_for_review` is the first event that does.
 - **The top** of a stack holds every change below it, so it alone runs the long jobs.
-- **A stack on another stack** has that stack's branch as its base, so its long jobs skip, even
-  where a pull request of it goes ready by mistake. `atomic-commits` holds it as drafts, and
-  `land` brings it onto the default branch once the stack below lands.
+- **A pull request on an integration branch** has that branch as its base, so its long jobs
+  skip, a ready one's too. They run on the branch's own pull request into the default branch,
+  which `atomic-commits` marks ready once its last sub-issue merges.
 - **Outside a stack**, `stack` is null: null == null holds, and the pull request's own base
   stands for the stack's. On another event, such as a push or a release's call, the job runs.
 
-Never start a draft's long jobs by hand, or mark a stack off the default branch ready to try
-them. Run them locally, or wait for the stack's turn.
+Never start a draft's long jobs by hand, or mark an integration branch's pull request ready to
+try them. Run them locally, or wait for its last sub-issue.
 
 ## 3. The workflows
 

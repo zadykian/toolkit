@@ -40,7 +40,7 @@ printed, and stop.
 - `allow_update_branch` is `false`: its button merges the base branch in, and a stack catches up
   by a rebase.
 - `delete_branch_on_merge` is `true`. GitHub then retargets each pull request on a landed branch
-  at that branch's base, which gives the stack above its turn.
+  at that branch's base, so the rest of a stack follows the part that landed.
 
 ## Actions
 

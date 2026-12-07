@@ -138,6 +138,7 @@ answer repos/o/r/pulls/1 "$(pull '{"draft": true, "base": {"ref": "feat/x-1"}}')
 answer repos/o/r/pulls/1/commits '[{"sha": "abcdef0123", "parents": [{}, {}],
     "commit": {"message": "Merge branch '\''main'\'' into feat"}}]'
 answer repos/o/r/commits/abcdef0123/pulls '[]'
+answer 'repos/o/r/pulls?state=open&head=o:feat/x-1' '[]'
 atomic
 warns "Commit \`abcdef0 Merge branch 'main' into feat\` is a merge commit, of 2 parents."
 warnings 1
@@ -156,45 +157,60 @@ warnings 2
 # The paths that EXCLUDE matches count for nothing, and a body that says mechanical exempts all.
 setup warns-on-a-large-commit
 commits 'feat: add y' 'feat: add z' $'refactor: rename w\n\nA Mechanical rename.' 'feat: add v'
-answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 60, "deletions": 41}]}'
-answer repos/o/r/commits/2222222 '{"files": [{"filename": "a", "additions": 50, "deletions": 50},
+answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 260, "deletions": 41}]}'
+answer repos/o/r/commits/2222222 '{"files": [{"filename": "a", "additions": 150, "deletions": 150},
     {"filename": "go.sum", "additions": 500, "deletions": 0},
     {"filename": "x/vendor/y.go", "additions": 500, "deletions": 0}]}'
-answer repos/o/r/commits/3333333 '{"files": [{"filename": "a", "additions": 300, "deletions": 0}]}'
+answer repos/o/r/commits/3333333 '{"files": [{"filename": "a", "additions": 900, "deletions": 0}]}'
 answer repos/o/r/commits/4444444 \
-    '{"files": [{"filename": "a", "additions": 100, "deletions": 0}]}' \
+    '{"files": [{"filename": "a", "additions": 300, "deletions": 0}]}' \
     '{"files": [{"filename": "b", "additions": 1, "deletions": 0}]}'
 atomic
-warns 'Commit `1111111 feat: add y` changes 101 lines, and its body does not say `mechanical`.'
-warns 'Commit `4444444 feat: add v` changes 101 lines'
+warns 'Commit `1111111 feat: add y` changes 301 lines, and its body does not say `mechanical`.'
+warns 'Commit `4444444 feat: add v` changes 301 lines'
 warnings 2
 atomic EXCLUDE=go.sum
-warns 'Commit `2222222 feat: add z` changes 600 lines'
-warns "#1 changes 802 lines in its commits"
+warns 'Commit `2222222 feat: add z` changes 800 lines'
+warns "#1 changes 1402 lines in its commits"
 warnings 4
+
+# The default exclude leaves out the tests and the docs, and the code beside them counts.
+setup counts-no-test-or-doc-by-default
+commits 'feat: add y'
+answer repos/o/r/commits/1111111 '{"files": [{"filename": "a/b.go", "additions": 100, "deletions": 0},
+    {"filename": "a/b_test.go", "additions": 900, "deletions": 0},
+    {"filename": "tests/b.sh", "additions": 900, "deletions": 0},
+    {"filename": "web/b.test.ts", "additions": 900, "deletions": 0},
+    {"filename": "a/README.md", "additions": 900, "deletions": 0}]}'
+default=$(awk '/^    default: \|$/ { on = 1; next } on && !NF { exit } on { print $1 }' \
+    "$ROOT/actions/atomic-commits/action.yml")
+atomic EXCLUDE="$default"
+warnings 0
+atomic EXCLUDE='**/*.md'
+warns 'Commit `1111111 feat: add y` changes 2800 lines'
 
 # A pull request's size is the sum of its commits' counts: a mechanical commit counts none, and a
 # merge commit none. A temporary commit counts, as folding it in keeps its lines. The size reads the
 # commits that GitHub lists alone.
 setup warns-on-a-large-pull-request
 commits 'feat: add y' 'feat: add z' $'refactor: rename w\n\nA mechanical rename.' 'fixup! feat: add y'
-answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 100, "deletions": 0}]}'
-answer repos/o/r/commits/2222222 '{"files": [{"filename": "b", "additions": 51, "deletions": 49},
+answer repos/o/r/commits/1111111 '{"files": [{"filename": "a", "additions": 300, "deletions": 0}]}'
+answer repos/o/r/commits/2222222 '{"files": [{"filename": "b", "additions": 151, "deletions": 149},
     {"filename": "go.sum", "additions": 900, "deletions": 0}]}'
 answer repos/o/r/commits/3333333 '{"files": [{"filename": "a", "additions": 976, "deletions": 0}]}'
-answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 100, "deletions": 0}]}'
+answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 400, "deletions": 0}]}'
 atomic
 warnings 1
-answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 301, "deletions": 0}]}'
+answer repos/o/r/commits/4444444 '{"files": [{"filename": "c", "additions": 401, "deletions": 0}]}'
 atomic
-warns '#1 changes 501 lines in its commits, against `main`.'
-warns 'title=atomic-commits%3A The pull request is over 500 changed lines::'
+warns '#1 changes 1001 lines in its commits, against `main`.'
+warns 'title=atomic-commits%3A The pull request is over 1000 changed lines::'
 warnings 2
 
 setup counts-no-lines-of-a-merge-commit
 answer repos/o/r/pulls/1/commits '[{"sha": "abcdef0", "parents": [{}, {}],
     "commit": {"message": "Merge branch '\''main'\'' into feat"}}]'
-answer repos/o/r/commits/abcdef0 '{"files": [{"filename": "a", "additions": 600, "deletions": 0}]}'
+answer repos/o/r/commits/abcdef0 '{"files": [{"filename": "a", "additions": 1600, "deletions": 0}]}'
 answer repos/o/r/commits/abcdef0/pulls '[]'
 atomic
 warnings 1
@@ -211,37 +227,36 @@ warns 'title=atomic-commits%3A The stack holds over 5 pull requests::'
 warns '#1 stands in a stack of 6 pull requests.'
 warnings 1
 
-# Only a stack on a branch that no open pull request heads goes ready. Outside a stack, the pull
-# request's own base stands for the stack's.
-setup warns-on-a-ready-pull-request-on-a-stack-yet-to-land
+# One stack is open at a time, a draft or not: none rests on the head branch of a pull request
+# that is yet to land off the default branch. Outside a stack, the pull request's own base stands
+# for the stack's.
+setup warns-on-a-pull-request-on-a-stack-yet-to-land
 commits 'feat: add y'
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "feat/x-1"},
     "stack": {"size": 2, "position": 2, "base": {"ref": "main"}}}')"
 atomic
 warnings 0
-above='"stack": {"size": 2, "position": 1, "base": {"ref": "feat/x-5"}}'
-answer repos/o/r/pulls/1 "$(pull "{\"draft\": true, $above}")"
+answer repos/o/r/pulls/1 "$(pull '{"draft": true,
+    "stack": {"size": 2, "position": 1, "base": {"ref": "feat/x-5"}}}')"
+answer 'repos/o/r/pulls?state=open&head=o:feat/x-5' '[{"number": 5, "base": {"ref": "feat/x-4"}}]'
 atomic
-warnings 0
-answer repos/o/r/pulls/1 "$(pull "{\"draft\": false, $above}")"
-answer 'repos/o/r/pulls?state=open&head=o:feat/x-5' '[{"number": 5, "draft": false}]'
-atomic
-warns 'title=atomic-commits%3A A ready pull request on a stack yet to land::'
-warns '#1 is ready for review, but it rests on `feat/x-5`, the head branch of #5, ready too.'
+warns 'title=atomic-commits%3A A pull request on a stack yet to land::'
+warns '#1 rests on `feat/x-5`, the head branch of #5, which is yet to land on `feat/x-4`.'
 warnings 1
-summarizes 'gh pr ready 1 --undo'
+summarizes 'gh pr edit 1 --base <branch>'
+summarizes '/skills/atomic-commits/integration-branch.md'
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "feat/x-1"}}')"
-answer 'repos/o/r/pulls?state=open&head=o:feat/x-1' '[{"number": 4, "draft": false}]'
+answer 'repos/o/r/pulls?state=open&head=o:feat/x-1' '[{"number": 4, "base": {"ref": "feat/x-0"}}]'
 atomic
-warns '#1 is ready for review, but it rests on `feat/x-1`, the head branch of #4, ready too.'
+warns '#1 rests on `feat/x-1`, the head branch of #4, which is yet to land on `feat/x-0`.'
 warnings 1
-# An integration branch heads no pull request, or a draft one into the default branch.
+# An integration branch heads no pull request, or its own into the default branch.
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "feature/x"},
     "stack": {"size": 2, "position": 1, "base": {"ref": "feature/x"}}}')"
 answer 'repos/o/r/pulls?state=open&head=o:feature/x' '[]'
 atomic
 warnings 0
-answer 'repos/o/r/pulls?state=open&head=o:feature/x' '[{"number": 3, "draft": true}]'
+answer 'repos/o/r/pulls?state=open&head=o:feature/x' '[{"number": 3, "base": {"ref": "main"}}]'
 atomic
 warnings 0
 answer repos/o/r/pulls/1 "$(pull '{"base": {"ref": "dev", "repo": {"default_branch": "dev"}}}')"

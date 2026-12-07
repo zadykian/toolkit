@@ -28,6 +28,17 @@ inputs:
       **/package-lock.json
       **/packages.lock.json
       **/vendor/**
+      **/*.md
+      **/*_test.go
+      **/*_test.py
+      **/*.test.*
+      **/*.spec.*
+      **/*Tests.cs
+      **/*.Tests/**
+      **/test/**
+      **/tests/**
+      **/testdata/**
+      **/__tests__/**
 
 # It reads the pull request through GitHub's API alone, and checks out nothing, so that it runs
 # none of the pull request's code.

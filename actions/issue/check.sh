@@ -22,7 +22,7 @@ labels=('Summary' 'Today' 'Proposal' 'Pull requests' 'Waits' 'Open decisions')
 required=('Summary' 'Today' 'Proposal')
 types='feat fix refactor perf test docs style build ci chore revert'
 header_form="^(${types// /|})(\([a-z0-9._/-]+\))?!?: [^ ]"
-max_title=72 max_body=2000
+max_title=72 max_body=4000
 # The body of section 3's example, which the fixes quote as a Markdown code block. Its backticks
 # are Markdown's, never a command.
 # shellcheck disable=SC2016
@@ -119,8 +119,9 @@ done
 
 rule length "The body is over $max_body characters" "$url" "Cut the body to $max_body \
 characters, headings included, each line end counted as one. Keep to the crucial facts, and \
-leave out an empty optional field. Where that would lose a fact that matters, split the change, \
-as section 3 says: into issues that stand alone, or into an umbrella issue and its sub-issues.
+leave out an empty optional field. Where that would lose a fact that matters, look for a second \
+purpose in the change, and cut it there, as section 3 says: into issues that stand alone, or into \
+an umbrella issue and its sub-issues.
 
 $skeleton"
 [ "${#body}" -le "$max_body" ] || finding length "The body holds ${#body} characters, headings \

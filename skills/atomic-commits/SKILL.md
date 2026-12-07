@@ -1,6 +1,6 @@
 ---
 name: "atomic-commits"
-description: "Use when implementing code changes in a git repo - deliver small, self-contained Conventional Commits, and split any change over 500 diff lines into a stack of up to 5 independently mergeable PRs."
+description: "Use when implementing code changes in a git repo - deliver self-contained Conventional Commits and one pull request per purpose, and stack up to 5 independently mergeable PRs only where the change has seams."
 ---
 
 # Atomic commits and stacked PRs
@@ -8,48 +8,47 @@ description: "Use when implementing code changes in a git repo - deliver small, 
 ## Hard rules
 
 1. Every commit is one logical change, builds, and passes tests on its own.
-2. Target ≤ 100 changed lines per commit (typically 10–60). Only purely mechanical commits (rename,
-   move, formatting, regenerated code) may exceed this, and their body says `mechanical`,
-   capitalized or not.
-3. Every commit message follows Conventional Commits 1.0.0 (section 3). A change that fits two types
+2. Every commit message follows Conventional Commits 1.0.0 (section 3). A change that fits two types
    is two commits.
-4. No PR exceeds 500 changed lines against its own base, the sum of its commits' counts, where a
-   `mechanical` or merge commit counts none. Larger work becomes a stack of PRs, each of which
-   leaves `main` green and releasable even if the rest never lands.
-5. No stack exceeds 5 PRs, and each closes only the issues that planned it. Work that 5 PRs of
-   500 lines cannot hold splits into sub-issues, each landing as a stack of its own.
-6. Plan the split before writing code, then commit as you go. Never write everything first and split
+3. Every PR is one purpose: the behavior its issue plans, end to end, with its tests and docs. Cut
+   at a seam between purposes (section 5), never to meet a size.
+4. A size asks a question, and cuts nothing by itself. A commit over 300 counted lines may hold two
+   logical changes, and a PR over 1000 two purposes: look for the seam. Where there is none, keep
+   it whole, and accept the finding with the reason (section 6). A PR's size is the sum of its
+   commits' counts, where a merge commit counts none. Nor do purely mechanical commits (rename,
+   move, formatting, regenerated code), where their body says `mechanical`, capitalized or not.
+5. No stack exceeds 5 PRs, and each closes only the issues that planned it. One stack is open at a
+   time: none rests on a stack yet to land. Work that takes more holds several purposes: it splits
+   into sub-issues by purpose, as `issue` files them, on one integration branch (section 6).
+6. Plan the cut before writing code, then commit as you go. Never write everything first and split
    afterwards: after-the-fact splits produce commits that don't build.
 
-**Counting lines:** insertions + deletions (`git diff --numstat`), tests and docs included. Excluded
-only: lockfiles, generated code, test snapshots/golden files, vendored dependencies (see the
-pathspecs under "Verify"). Never meet the limit by moving tests into a later PR, excluding
-hand-written files, or compressing formatting.
-
-**Inseparable changes:** some changes cannot be cut into PRs of 500 lines that each leave `main`
-green, such as a migration from one language to another. Their PRs may exceed 500 lines. They still
-fit one stack of 5 PRs, hold nothing else, and wait for the user's approval before opening.
+**Counting lines:** insertions + deletions (`git diff --numstat`). Tests and docs count none, so
+neither is cut to fit: they go in the commit of the code they cover. Nor do lockfiles, generated
+code or vendored dependencies (see the pathspecs under "Verify"). Never shrink a count by leaving
+out other hand-written files, or by compressing formatting.
 
 Under 20 changed lines in total, one commit is fine; skip the plan.
 
 ## 1. Plan
 
-Before the first edit, write the plan with size estimates:
+Before the first edit, write the plan with size estimates, counted as above:
 
 ```text
-PR 1/3  refactor(payments): extract PaymentGateway interface        ~120
+PR 1/2  refactor(payments): extract PaymentGateway interface        ~250
   c1  refactor(payments): extract PaymentGateway interface
   c2  refactor(payments): route StripeClient through the interface
-PR 2/3  feat(payments): add retry policy                            ~210
+PR 2/2  feat(checkout): retry failed gateway calls                  ~700
   c3  feat(payments): add RetryPolicy with exponential backoff
   c4  feat(payments): make retry limits configurable
-PR 3/3  feat(checkout): retry failed gateway calls                  ~90
   c5  feat(checkout): wrap gateway calls in RetryPolicy
 ```
 
+- One PR an issue, unless section 5 finds a seam in it. The plan names the seam of each PR more.
 - Order by dependency: whatever later commits need comes first.
-- Estimates run low. If a PR is estimated above ~400, split it now.
-- Over 5 PRs, stop and split the issue into sub-issues, as `issue` files them, each with a stack.
+- Estimates run low. Where a PR is estimated above 1000, look for a seam now. Where it has none,
+  the plan says why it stays whole.
+- Over 5 PRs, stop: the issue holds several purposes. Split it into sub-issues by purpose.
 - If the user is present and the plan has more than one PR, show it and wait for a go-ahead.
   Otherwise follow it and include it in the final report.
 
@@ -155,20 +154,23 @@ Instead:
 
 ## 5. Choose PR boundaries
 
-Each PR has one purpose stated in its title, is reviewable without reading the others, and leaves
-`main` building, passing, and deployable.
+A PR is one purpose, which its title states: a behavior that a user or a caller can name, end to
+end, with its tests and docs. A reviewer reads it without the others, and it leaves `main`
+building, passing, and deployable. An issue takes one PR, whatever its size.
 
-Ways to cut, in order of preference:
+Cut one PR more only at a seam, where each side stands alone:
 
 1. **Preparatory refactors**: behavior-neutral restructuring that makes the feature easy to add.
-2. **Vertical slices**: one endpoint, command, or use case per PR, end to end, with tests.
-3. **Layers, bottom-up**: types/schema → persistence → domain logic → API/wiring. A lower layer may
-   merge before anything calls it, as long as tests cover it.
-4. **Expand–contract** for breaking changes to APIs, schemas, and config: add the new path beside
+2. **Vertical slices**: where the issue names several endpoints, commands, or use cases, one per
+   PR, end to end, with tests.
+3. **Expand–contract** for breaking changes to APIs, schemas, and config: add the new path beside
    the old one, migrate callers, remove the old path last. If the old path is public API, that final
    removal is the breaking commit (`!` plus `BREAKING CHANGE:` footer).
-5. **Feature flag**, default off, when an incomplete feature would otherwise be user-visible.
+4. **Feature flag**, default off, when an incomplete feature would otherwise be user-visible.
    Turning it on is the last PR.
+
+A layer is no seam: types, persistence and wiring that nothing calls yet go in the PR of the
+behavior that needs them. Nor is a size: the next thousand lines of one purpose stay in its PR.
 
 Never leave `main` with a compile error that the next PR fixes, untested dead code, or a schema
 change that breaks running code.
@@ -178,29 +180,29 @@ change that breaks running code.
 One branch per PR, each branched from the previous one:
 
 ```text
-main ← feat/retry-1-gateway ← feat/retry-2-policy ← feat/retry-3-checkout
+main ← feat/retry-1-gateway ← feat/retry-2-checkout
 ```
 
-- Start the next PR's branch once its predecessor's commits are done: `git switch -c feat/retry-2-policy`.
+- Start the next PR's branch once its predecessor's commits are done: `git switch -c feat/retry-2-checkout`.
 - Always edit from the top branch. To change a commit in a lower PR, make a `--fixup` commit on the
   top branch and run `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash --update-refs main`; this
   rewrites the stack and moves every branch ref.
-- A PR holds no merge commit, bar one that landed a PR into its head branch, as an integration
-  branch's PR does. That merge and the commits it brought in take no finding. Catch up with `main`
+- A PR holds no merge commit, bar those of an integration branch's own PR. Catch up with `main`
   by rebasing from the top branch, never by merging it in:
   `git fetch origin && git rebase --update-refs origin/main`.
 - Push and open PRs only when the user asked for it. Push each branch with
   `git push --force-with-lease origin <branch>`. Open each PR against the branch below it, as a
   draft where the change takes two or more:
-  `gh pr create --draft --base feat/retry-1-gateway --head feat/retry-2-policy`.
+  `gh pr create --draft --base feat/retry-1-gateway --head feat/retry-2-checkout`.
 - Link the open PRs as one stack, bottom first:
-  `gh stack link feat/retry-1-gateway feat/retry-2-policy feat/retry-3-checkout`. It needs gh's
+  `gh stack link feat/retry-1-gateway feat/retry-2-checkout`. It needs gh's
   stack extension: `gh extension install github/gh-stack`.
-- Only a stack on a branch that no ready PR heads, such as `main` or an integration branch, goes
-  ready. Run `gh pr ready <number>` on each PR, bottom first, as only an event after the link
-  names its stack. One PR alone on such a branch opens ready. A stack the user holds stays a draft.
-- A stack on another stack, on a ready PR's head branch, stays a draft: CI runs one stack's long
-  jobs at a time. Once the stack below lands, rebase it onto that stack's base, and mark it ready.
+- Run `gh pr ready <number>` on each PR, bottom first, as only an event after the link names its
+  stack. One PR alone opens ready. A stack the user holds stays a draft.
+- A stack rests on `main`, never on a stack yet to land: wait for that one, then branch from where
+  it landed. An umbrella's sub-issues don't wait: each lands on the umbrella's integration branch,
+  where you merge it yourself. Read [integration-branch.md](integration-branch.md), beside this
+  file, before the first of them.
 - Once a lower PR lands, GitHub retargets the next one and rebases the rest. Before editing again,
   fetch them and move each local branch to its remote one, the top branch last: `git fetch origin`,
   then `git switch -C <branch> origin/<branch>` for each.
@@ -248,15 +250,13 @@ From the top branch, before reporting:
 
 ```sh
 excl=(
-  ':(exclude,glob)**/go.sum'
-  ':(exclude,glob)**/*.pb.go'
-  ':(exclude,glob)**/*_gen.go'
-  ':(exclude,glob)**/*.g.cs'
-  ':(exclude,glob)**/*.Designer.cs'
-  ':(exclude,glob)**/*ModelSnapshot.cs'
-  ':(exclude,glob)**/package-lock.json'
-  ':(exclude,glob)**/packages.lock.json'
-  ':(exclude,glob)**/vendor/**'
+  ':(exclude,glob)**/go.sum' ':(exclude,glob)**/*.pb.go' ':(exclude,glob)**/*_gen.go'
+  ':(exclude,glob)**/*.g.cs' ':(exclude,glob)**/*.Designer.cs' ':(exclude,glob)**/*ModelSnapshot.cs'
+  ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/packages.lock.json'
+  ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/*.md' ':(exclude,glob)**/*_test.go'
+  ':(exclude,glob)**/*_test.py' ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*.spec.*'
+  ':(exclude,glob)**/*Tests.cs' ':(exclude,glob)**/*.Tests/**' ':(exclude,glob)**/test/**'
+  ':(exclude,glob)**/tests/**' ':(exclude,glob)**/testdata/**' ':(exclude,glob)**/__tests__/**'
 )
 
 # Size of every commit in the stack
@@ -267,8 +267,7 @@ done
 
 # Size of each PR: its commits' counts, none for a merge or one whose body says mechanical
 size() { for c in $(git rev-list --no-merges "$1".."$2"); do git log -1 --format=%b "$c" | grep -qi mechanical || git show --numstat --format= "$c" -- . "${excl[@]}"; done | awk '{s+=$1+$2} END{print s+0}'; }
-size main feat/retry-1-gateway
-size feat/retry-1-gateway feat/retry-2-policy
+size main feat/retry-1-gateway && size feat/retry-1-gateway feat/retry-2-checkout
 
 # Headers: Conventional Commits and ≤ 72 chars. Both print nothing when clean.
 types='feat|fix|refactor|perf|test|docs|style|build|ci|chore|revert'
@@ -281,7 +280,7 @@ git rebase --exec '<build && test>' main
 
 If the suite is slow, run build plus affected tests per commit, and the full suite on each PR's tip.
 If `--exec` stops on a commit, fix that commit (`git commit --amend`), then `git rebase --continue`.
-If any size is over its limit or any header doesn't conform, fix it before reporting.
+Fix a header that doesn't conform before reporting, and answer a size's question (hard rule 4).
 
 In CI, the toolkit's [`atomic-commits`][ac-action] and [`pr-description`][pd-action] actions warn
 on a PR that breaks these rules. Neither blocks the merge.
@@ -295,6 +294,7 @@ Finish with each PR's branch, title, counted size, and commits (hash and subject
 couldn't follow and why.
 
 **Repository rules.** Every rule here holds in every repository. Its CLAUDE.md names only facts,
-such as the build and test commands that section 7 runs and the paths of its generated code.
+such as the build and test commands that section 7 runs, and the paths of its tests, docs and
+generated code.
 
 These rules apply unless the user explicitly asks for a single commit or a single PR.
