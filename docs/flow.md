@@ -41,12 +41,12 @@ tests, docs and generated code.
 ## issue
 
 Plans a change, then files it as a GitHub issue in a compact house style once the maintainer
-approves the plan. Its body holds the fields of [the skill's issue form][issue-form], in 2000
-characters at most: `### Summary`, `### Today` with `file:line` references at `main`'s SHA, and
-`### Proposal`. A change that one body cannot hold, with the facts that matter, becomes several
-issues, or an umbrella issue and its sub-issues. So does a change too large for one stack of pull
-requests. Claude uses it when asked to file an issue or plan
-one, or as `/flow:issue [topic]`. It needs `gh`, logged in.
+approves the plan. An issue is one purpose, which lands as one pull request, or as one stack. A
+change of several purposes becomes several issues, or an umbrella issue and its sub-issues, which
+land on one integration branch. No size cuts an issue. Its body holds the fields of
+[the skill's issue form][issue-form], in 4000 characters at most: `### Summary`, `### Today` with
+`file:line` references at `main`'s SHA, and `### Proposal`. Claude uses it when asked to file an
+issue or plan one, or as `/flow:issue [topic]`. It needs `gh`, logged in.
 
 A repository copies the form and its `config.yml` to `.github/ISSUE_TEMPLATE/`. GitHub then
 offers the form for each new issue, and `config.yml` turns blank issues off.

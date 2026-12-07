@@ -40,7 +40,7 @@ underlined with `===` or `---`. A heading in a fenced code block or an HTML comm
 | `empty` | The body is empty, or blank |
 | `sections` | A heading other than a field, or a field off level 3, out of order or repeated |
 | `required` | Summary, Today or Proposal is missing, or holds no prose |
-| `length` | The body is over 2000 characters, headings included |
+| `length` | The body is over 4000 characters, headings included |
 
 A blank field holds no prose, nor one of HTML comments, code blocks or `_No response_` alone. A
 length counts characters, whatever their bytes, and a line end as one: the count drops the `\r` of
