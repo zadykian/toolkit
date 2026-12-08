@@ -85,14 +85,16 @@ change, or a pull request one purpose. One that does stays whole, and
   commit none. A temporary commit counts its lines, as folding it in keeps them. Past the 250
   commits that GitHub lists, the sum reads the listed commits alone, and `commit-count` says so.
 - `pr-stack-size`: the pull request's stack holds 5 pull requests at most. It counts those that
-  GitHub links in it.
+  GitHub links in it, and those of the chain below it, as `pr-stack-base` reads one.
 
 The pull request's stack, as [section 6][s6] sets it:
 
-- `pr-stack-base`: one stack is open at a time, so a pull request, a draft too, rests on no stack
-  yet to land. It rests on its stack's base, or on its own base outside a stack. That is the
-  default branch, a branch that heads no open pull request, or an integration branch, whose own
-  pull request is into the default branch.
+- `pr-stack-base`: one stack is open at a time on the default branch, so a pull request, a draft
+  too, rests on no stack yet to land there. It rests on its stack's base, or on its own base
+  outside a stack. That is the default branch, a branch that heads no open pull request, or an
+  integration branch, whose own pull request is into the default branch. Or it rests on a chain of
+  sub-issues' pull requests yet to land on such a branch, each on the head branch of the one
+  below it.
 
 The pull request's title, as [section 6][s6] sets it:
 
