@@ -17,9 +17,9 @@ description: "Use when implementing code changes in a git repo - deliver self-co
    it whole, and accept the finding with the reason (section 6). A PR's size is the sum of its
    commits' counts, where a merge commit counts none. Nor do purely mechanical commits (rename,
    move, formatting, regenerated code), where their body says `mechanical`, capitalized or not.
-5. No stack exceeds 5 PRs, and each closes only the issues that planned it. One stack is open at a
-   time: none rests on a stack yet to land. Work that takes more holds several purposes: it splits
-   into sub-issues by purpose, as `issue` files them, on one integration branch (section 6).
+5. No stack exceeds 5 PRs, and each closes only the issues that planned it. On `main`, one stack is
+   open at a time. Work that takes more holds several purposes: it splits into sub-issues, as
+   `issue` files them, on one integration branch, where 5 of their PRs may stand open (section 6).
 6. Plan the cut before writing code, then commit as you go. Never write everything first and split
    afterwards: after-the-fact splits produce commits that don't build.
 
@@ -200,9 +200,8 @@ main ← feat/retry-1-gateway ← feat/retry-2-checkout
 - Run `gh pr ready <number>` on each PR, bottom first, as only an event after the link names its
   stack. One PR alone opens ready. A stack the user holds stays a draft.
 - A stack rests on `main`, never on a stack yet to land: wait for that one, then branch from where
-  it landed. An umbrella's sub-issues don't wait: each lands on the umbrella's integration branch,
-  where you merge it yourself. Read [integration-branch.md](integration-branch.md), beside this
-  file, before the first of them.
+  it landed. An umbrella's sub-issues don't wait: up to 5 of their PRs stand open on its integration
+  branch, each on the one it waits for. Read [integration-branch.md](integration-branch.md) first.
 - Once a lower PR lands, GitHub retargets the next one and rebases the rest. Before editing again,
   fetch them and move each local branch to its remote one, the top branch last: `git fetch origin`,
   then `git switch -C <branch> origin/<branch>` for each.

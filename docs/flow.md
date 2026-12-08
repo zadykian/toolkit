@@ -27,11 +27,13 @@ In CI, the toolkit's [`atomic-commits` action][ac-action] warns on a pull reques
 size, stack or title break the skill's rules, and the [`pr-description` action][pd-action] on its
 description. Both only warn: neither blocks the merge.
 
-A stack's pull requests open as drafts and are linked, then marked ready, bottom first. One stack
-is open at a time: none rests on a stack yet to land. An umbrella issue's sub-issues land on its
-[integration branch][integration] instead, where Claude merges each once its checks pass. That
-branch lands on `main` by one pull request, a draft until the last sub-issue merges. So CI runs
-its long jobs on one stack at a time, as [ci](#ci) gates them.
+A stack's pull requests open as drafts and are linked, then marked ready, bottom first. On `main`,
+one stack is open at a time: none rests on a stack yet to land. An umbrella issue's sub-issues land
+on its [integration branch][integration] instead. Up to 5 of their pull requests stand open there at
+once, each on the one it waits for, so that they're reviewed side by side. Claude merges each,
+bottom first, once its checks pass. That branch lands on `main` by one pull request, a draft until
+the last sub-issue merges. So CI runs its long jobs on one stack at a time, as [ci](#ci) gates
+them.
 
 Every rule of the skill holds in every repository: the header, its types and scopes, and the
 body. So do the pull request's title and description, the size limits, the plan and the stack. The
