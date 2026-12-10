@@ -149,7 +149,7 @@ permission for a reason:
   `checks: read` lets each check leave out those another run shows.
 
 The issue check takes a workflow of its own, on `issues`, as no event of a pull request names an
-issue. [Its README](actions/issue/README.md#usage) shows it. Each action's README says what it
+issue. [Its README](actions/issue/README.md#use) shows it. Each action's README says what it
 checks, and its inputs.
 
 ## The templates
