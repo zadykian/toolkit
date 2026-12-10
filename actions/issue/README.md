@@ -1,85 +1,69 @@
 # issue
 
-Warns on an issue that strays from the form that [section 3 of the issue skill][section] sets. Its
-title is a Conventional Commits header, and its body holds the fields of [the issue form][form].
-The action blocks nothing: it annotates its run, writes a job summary, keeps one comment on the
-issue up to date, and its job passes, findings or not.
+Warns on an issue whose title or body strays from its form. [Section 3 of the issue skill][section]
+sets the form: a Conventional Commits header as the title, and the fields of
+[the issue form][form] as the body.
 
-## The format
+## Use
 
-The title is a header, as [commits][header] sets a commit's: `type(scope)!: description`,
-72 characters at most. The body holds the form's fields, in its order, each as GitHub renders it:
-`### LABEL`, then its text.
+1. Add the check as the job of `.github/workflows/issues.yml`, at the hash that
+   [Versions](../../README.md#versions) says to pin:
 
-```markdown
-### Summary
+   ```yaml
+   on:
+     issues:
+       types: [opened, edited]
 
-SUMMARY. Line references are to main SHA.
+   concurrency:
+     group: ${{ github.workflow }}-${{ github.event.issue.number }}
+     cancel-in-progress: true
 
-### Today
+   permissions: {}
 
-- `path/file:12-30` does X.
+   jobs:
+     issue:
+       runs-on: ubuntu-latest
+       timeout-minutes: 5
+       permissions:
+         issues: write
+       steps:
+         - uses: zadykian/toolkit/actions/issue@SHA # vX.Y.Z
+   ```
 
-### Proposal
+   `issues: write` lets the action keep its comment on the issue.
 
-- Do Y.
-```
+2. Set an input where its default, in [action.yml](action.yml), does not fit:
 
-`### Pull requests`, `### Waits` and `### Open decisions` follow, where they apply. An empty
-optional field is left out, or holds `_No response_`, as a person's form writes it.
+   | Input | What it sets |
+   | --- | --- |
+   | `token` | The token that reads the issue and comments on it |
+   | `comment` | `false` leaves the report to the annotations and the job summary |
 
-## Rules
+3. Read the report. It names each finding by its rule's key, and links to [section 3][section]:
 
-Each rule links to [section 3][section]. Its finding quotes the title or the heading at fault, and
-its fix shows the form. A heading may be an ATX one, as `### Today`, or a setext one, a line
-underlined with `===` or `---`. A heading in a fenced code block or an HTML comment is none.
+   | Key | Finding when |
+   | --- | --- |
+   | `title` | The title is no Conventional Commits header, or is too long |
+   | `empty` | The body is empty, or blank |
+   | `sections` | A heading other than a field, or a field off level 3, out of order or repeated |
+   | `required` | A required field is missing, or holds no prose |
+   | `length` | The body is over the cap |
 
-| Key | Finding when |
-| --- | --- |
-| `title` | The title is not a Conventional Commits header, or is over 72 characters |
-| `empty` | The body is empty, or blank |
-| `sections` | A heading other than a field, or a field off level 3, out of order or repeated |
-| `required` | Summary, Today or Proposal is missing, or holds no prose |
-| `length` | The body is over 4000 characters, headings included |
+   A field that holds only HTML comments, code blocks or `_No response_` holds no prose.
 
-A blank field holds no prose, nor one of HTML comments, code blocks or `_No response_` alone. A
-length counts characters, whatever their bytes, and a line end as one: the count drops the `\r` of
-the browser's `\r\n`, which GitHub keeps.
+4. Edit the issue to its form, and the check runs again.
 
-## Inputs
+## Limits
 
-| Input | Default | What it sets |
-| --- | --- | --- |
-| `token` | `${{ github.token }}` | The token that reads the issue and comments on it |
-| `comment` | `true` | `true` keeps one comment of the report on the issue |
+- No footer accepts a finding on an issue, as the check reads `Accepts:` lines on a pull request
+  alone. Edit the issue to its form instead.
 
-## Usage
+## See also
 
-```yaml
-on:
-  issues:
-    types: [opened, edited]
+- [The issue skill][skill], which plans a change and files it in this form.
+- [The issue form][form], which GitHub offers once `tools/pin` writes it, as
+  [The templates](../../README.md#the-templates) says.
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.issue.number }}
-  cancel-in-progress: true
-
-permissions: {}
-
-jobs:
-  issue:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    steps:
-      - uses: zadykian/toolkit/actions/issue@SHA # vX.Y.Z
-```
-
-It takes a workflow of its own, as the event of a pull request names no issue. The `edited` type
-checks the issue again once its title or body changes. `issues: write` lets the action comment. It
-reads the issue through GitHub's API alone, so the job checks out nothing.
-
+[skill]: ../../skills/issue/SKILL.md
 [section]: ../../skills/issue/SKILL.md#3-write-it
 [form]: ../../skills/issue/change.yml
-[header]: ../../skills/commits/SKILL.md#2-commit-messages-conventional-commits-100

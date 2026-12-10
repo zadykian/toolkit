@@ -219,6 +219,8 @@ setup gates-hold-the-caps-of-writing
 writing=skills/writing/SKILL.md
 agree "$(values tools/sizecheck '^max=([0-9]+)$')" \
     "$(values "$writing" 'Files of ([0-9]+) lines or fewer')"
+agree "$(values tools/sizecheck '^agent_max=([0-9]+)$')" \
+    "$(values "$writing" 'agent context file of ([0-9]+) lines or fewer')"
 agree "$(values .rumdl.toml '^line-length = ([0-9]+)$')" \
     "$(values "$writing" 'prose wrapped at ([0-9]+) columns')"
 agree "$(values .vale/styles/Microsoft/SentenceLength.yml '^max: ([0-9]+)$')" \

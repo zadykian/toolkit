@@ -1,69 +1,46 @@
 # lint
 
-The `lint` plugin runs a repository's own lint gates while Claude Code works in it. After each
-edit it lints the file, and as Claude ends its turn it lints the work tree. The gates are two make
-targets the repository writes, `lint-file` and `lint-tree`. In a repository without them the
-hooks do nothing, so the plugin is safe to enable anywhere.
+The `lint` plugin runs a repository's own lint gates while Claude Code works in it: on each file
+Claude edits, and on the work tree as Claude ends its turn. You write the gates as two make
+targets, `lint-file` and `lint-tree`. In a repository without them the hooks do nothing, so the
+plugin is safe to enable anywhere.
 
 ## The hooks
 
-### What runs, and when
-
-- `SessionStart`: `lint-tree.sh` notes the state of the project's work tree.
-- `PostToolUse`, after `Edit`, `MultiEdit`, `Write` or `NotebookEdit`: `lint-file.sh` runs
-  `make lint-file` on the file.
-- `Stop`: `lint-tree.sh` runs `make lint-tree` in each tree the session changed.
+After each edit, the hooks run `make -k -C TREE lint-file FILES=PATH` on the file, `PATH` being its
+path from the tree's root. As Claude ends its turn, they run
+`make -k -C TREE lint-tree BASE=refs/remotes/origin/main` in each tree the session changed, a
+change made through Bash included. Claude gets the failures and fixes them. The Stop hook then
+lets Claude stop unlinted, so each failure is reported once. What the fix wrote is linted as the
+next turn ends. No gate runs in a tree that fails [the vouch rule](#the-vouch-rule).
 
 The hooks lint the project's repository alone: the work tree of `CLAUDE_PROJECT_DIR`, and its
-linked work trees, such as those in `.claude/worktrees/`. A file of another repository is passed
-over. Both scripts, [lint-file.sh](../hooks/lint-file.sh) and
-[lint-tree.sh](../hooks/lint-tree.sh), are POSIX sh, and need `git` and GNU make but not `jq`.
+linked work trees. They need `git` and GNU make. They pass over:
 
-After each edit, `lint-file.sh` passes over the file where any of these holds:
-
-- the file lies outside the project's repository, is gone, or git ignores it;
-- its path holds a character outside `[A-Za-z0-9._/@+-]`, or a part starting with `-`, as make
-  pastes a path into its recipes unquoted;
-- no makefile of its tree names `lint-file` or `lint-tree`, as the hook reads them, unrun.
-
-Otherwise it records the tree for the Stop hook. Where the maintainer vouches for the tree and
-its makefile has a rule for `lint-file`, it runs `make -k -C TREE lint-file FILES=PATH`. `PATH`
-is the file's path from the tree's root. A failure goes to Claude, which fixes it.
-
-As Claude ends its turn, `lint-tree.sh` gathers these trees:
-
-- those that `lint-file.sh` recorded since the last stop, a record it then clears;
-- the project's work tree, where its state differs from the one noted as the session started,
-  and from the last stop's. The state is `HEAD`, the diff from it, and the untracked files. So
-  a change made through Bash counts too.
-
-It passes over a tree whose `HEAD` is `origin/main` with nothing staged, modified or untracked. It
-passes over one whose makefile has no rule for `lint-tree` too. In each other tree that the
-maintainer vouches for, it runs `make -k -C TREE lint-tree BASE=refs/remotes/origin/main`. It
-gathers the failures, and Claude sees them all at once.
-
-Claude then goes on to fix them, and stops again with `stop_hook_active` set. The hook lets it
-stop then, so each failure is reported once. What the fix wrote is linted as the next turn ends.
+- a file outside that repository, a file gone or one that git ignores;
+- a path with a character outside `[A-Za-z0-9._/@+-]`, or a part starting with `-`, as make pastes
+  a path into its recipes unquoted;
+- a tree whose makefiles have no explicit rule for the target;
+- a tree whose `HEAD` is `origin/main`, with nothing staged, modified or untracked.
 
 ### The targets
 
-`lint-file` takes `FILES`, a path from the tree's root. The hook passes one file, and a list
-should work too, as by hand. It runs the gates of each file's kind on that file alone, so it should
-take seconds. A file of a kind no gate checks passes.
+`lint-file` takes `FILES`, paths from the tree's root. The hook passes one file, and you may pass
+several by hand. Run the gates of each file's kind on that file alone, so that it takes seconds.
+A file of a kind no gate checks passes.
 
-`lint-tree` takes `BASE`, the ref the branch starts from: `refs/remotes/origin/main`, the remote's
-own ref, which no tag or branch named `origin/main` shadows. It runs the gates whose findings
-depend on the tree alone, such as the secrets in the commits since `BASE`.
-Leave out gates that read the network or the date, such as an audit of advisories.
+`lint-tree` takes `BASE`, the ref the branch starts from. The hooks pass the remote's own ref,
+which no tag or branch named `origin/main` shadows. Run the gates whose findings depend on the
+tree alone, such as the secrets in the commits since `BASE`. Leave out gates that read the network
+or the date, such as an audit of advisories.
 
-Both run in the tree's root, with stdin from `/dev/null`, and with `-k`, so each gate runs past
-another's failure. Claude sees the end of a failure's output: 60 lines, each cut to 300 columns.
-Where lines are cut, make's lines that name a failed target come first. Each target needs an
-explicit rule: the hooks read make's database, `make -pRrq`, and a pattern rule is not one.
-Claude Code stops `lint-file` after 5 minutes, and `lint-tree` after 15.
+Both run in the tree's root, with `-k` and no stdin. Give each target an explicit rule: the hooks
+read make's database, and a pattern rule is not one. Claude Code stops `lint-file` after 5
+minutes, and `lint-tree` after 15. Claude sees the end of a long failure's output, with make's
+lines that name a failed target first.
 
-Where each gate takes `FILES` and passes over the files not of its kind, `lint-file` may just
-list them:
+Where each gate takes `FILES` and passes over the files not of its kind, `lint-file` may list
+them alone:
 
 ```make
 .PHONY: lint-file lint-tree
@@ -90,11 +67,11 @@ of these hold:
   stages nothing.
 
 The gate code is `GNUmakefile`, `makefile`, `Makefile`, `*.mk`, `tools`, `.cache`, `.gitignore`
-and `.claude/lint-gates`, as git pathspecs. A repository adds its own in `.claude/lint-gates`.
+and `.claude/lint-gates`, as git pathspecs. Add your own in `.claude/lint-gates`.
 
-`origin/main` itself is taken as vouched for, so its branch rules should require signed commits.
-A git config key would not do: worktrees share their clone's config, so it would vouch for an
-outside pull request fetched into a worktree too. Git needs these settings, in the user's config:
+`origin/main` itself is taken as vouched for, so require signed commits in its branch rules. A git
+config key would not do: worktrees share their clone's config, so it would vouch for an outside
+pull request fetched into a worktree too. Set git to sign, in your user config:
 
 ```sh
 git config --global gpg.format ssh
@@ -134,13 +111,14 @@ narrows the file's own lines alone, and a file of excludes alone covers every ot
 
 ### A notice that no gate ran
 
-A tree the maintainer does not vouch for gets a line, shown to the user rather than Claude:
+A tree the maintainer does not vouch for gets a line, shown to you rather than Claude, once a
+session:
 
 ```text
 lint: no gate ran in /home/you/repo, as the index differs from HEAD.
 ```
 
-The hooks show each such line once a session. The gates run again once its cause is gone:
+The gates run again once its cause is gone:
 
 | Cause                                 | What to do                                      |
 | ------------------------------------- | ----------------------------------------------- |
@@ -159,29 +137,18 @@ A tree whose makefiles name neither target gets no notice.
 - One person: the same key in `.claude/settings.local.json`, or in the user's settings.
 - A kind of file: `lint-file` passes over the kinds it lists no gate for.
 
-### The session's state
-
-The hooks keep a session's state in `CLAUDE_PLUGIN_DATA/sessions/ID`, or, where that is unset, in
-`claude-lint/sessions/ID` of the git common directory. It holds the trees recorded, the states
-noted, and the notices shown. A session start drops the state of sessions untouched for 30 days.
-
-[`tools/hookcheck`](../tools/hookcheck) runs the hooks on sample JSON against throwaway
-repositories, and prints a line a case.
-
 ## split-file
 
-Splits a source file over the line cap into files by responsibility. Its package or
-module, its API and its behaviour stay as they are, so callers and tests change nothing. It moves
-the code unchanged first, then makes each file pass every gate outright, and trims the comments as
-the `trim` skill does. Claude uses it when a size check reports a file over its cap, or as
+[`split-file`][split-file] splits a source file over the line cap into files by responsibility.
+Its package or module, its API and its behaviour stay as they are, so callers and tests change
+nothing. Claude uses it when a size check reports a source file over its cap, or you run
 `/lint:split-file FILE`.
 
-The skill holds no language's facts: each comes from the repository. The cap is 300 lines, the
-`writing` skill's. The repository's CLAUDE.md or `.claude/rules/` names facts alone:
+The skill holds no language's facts. The repository's CLAUDE.md or `.claude/rules/` names them:
 
 - what each language needs: the package or module clause a new file takes, and the directives,
   build constraints or preambles that go with its declarations;
-- the formatters, and how a file sheds the imports it no longer uses;
+- the formatters, and how a file drops its unused imports;
 - the linters and the limits their configs set, such as a line's length, a function's length or
   its complexity;
 - how to build, and how to run the tests of one package or module alone;
@@ -190,16 +157,15 @@ The skill holds no language's facts: each comes from the repository. The cap is 
 
 ## banned-terms
 
-Keeps vague names and fillers, such as `helper`, `utils`, `misc` and `simply`, out of new code and
-prose. It covers the names of files, types, functions and variables, and comments, docs, commit
-messages and pull requests. A term matches a whole word, so `str_utils.py` matches but `utilize`
-does not. The skill holds for new text alone, and renames nothing unasked.
+[`banned-terms`][banned-terms] keeps vague names, fillers and history words out of new code and
+prose: the names of files, types, functions and variables, and comments, docs, commit messages and
+pull requests. The history words keep to files alone, outside decision records and changelogs,
+which tell history by design. It renames nothing unasked. Claude uses it as it works on the files
+that `writing` covers, or you run `/lint:banned-terms`.
 
-Claude uses it as it works on the files that `writing` covers too, as its `paths` lists them, or
-as `/lint:banned-terms`. The list holds in every repository, which adds no term of its own and
-allows none of the list.
+The list holds in every repository, which adds no term of its own and allows none of the list. In
+CI, the [`banned-terms` action][bt-action] warns on these terms in what a pull request adds.
 
-In CI, the toolkit's [`banned-terms` action][bt-action] warns on these terms in what a pull request
-adds, and never blocks the merge.
-
+[split-file]: ../skills/split-file/SKILL.md
+[banned-terms]: ../skills/banned-terms/SKILL.md
 [bt-action]: ../actions/banned-terms

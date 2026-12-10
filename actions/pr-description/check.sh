@@ -1,7 +1,6 @@
 #!/bin/bash
 # Warns where the description of pull request $PR of $GH_REPO strays from the form that
-# the pull-requests skill sets, in its description section. It reads the pull request with
-# $GH_TOKEN, lib/markdown.sh its description, and lib/report.sh reports the findings.
+# the pull-requests skill sets, in its description section.
 
 set -euo pipefail
 
@@ -156,7 +155,6 @@ breaks, drop both.
 
 $(template "$footer_md")"
 bang='^[[:alpha:]]+(\([^()]*\))?!:' token='^BREAKING[ -]CHANGE:[[:blank:]]+[^[:blank:]]'
-# The description's footers, above an attribution line, such as Claude Code's, that may end it.
 read -r from end <<<"$(footers)"
 last=-1 footer=-1
 # The first line of the last paragraph, which opens after a blank line.
@@ -190,8 +188,6 @@ outside code blocks, HTML comments, the title and the footers: one to three sent
 problem, and a bullet for each high-level change. Leave the details to the commits.
 
 $(template "$problem_md" "$changes_md")"
-# The words of the prose: the lines above the footers, and so above any attribution line, outside
-# code blocks and the title's heading.
 read -r from _ <<<"$(footers)"
 prose='' title_end=-1
 [ "$t" = -1 ] || title_end=${h_ends[t]}

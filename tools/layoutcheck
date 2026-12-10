@@ -1,18 +1,12 @@
 #!/bin/sh
-# Checks that each bundle of the marketplace in DIR, the work tree by default, loads its own
-# skills and agents alone, as CLAUDE.md's Layout says:
+# Checks that each bundle of the marketplace in DIR loads its own skills, agents and commands
+# alone. The bundles share the root as their source, and Claude Code gives a part at a default path
+# there to each of them.
 #
 #   tools/layoutcheck [DIR]
 #
-# The bundles share one root, and Claude Code gives each of them what a default directory there
-# holds: agents/, commands/, output-styles/, workflows/, monitors/ and bin/, and hooks/hooks.json.
-# So the root holds none. claude then installs every bundle into a throwaway config, and the init
-# message of a session, which comes before any model call, names what each loads: its skills,
-# agents and commands, as BUNDLE:NAME. They must be the ones its entry lists. claude runs with no
-# credentials, and its API at a closed port, so no request leaves the machine.
-#
-# Each finding goes to stdout, and any fails the check. Without a marketplace, there is nothing to
-# check. It needs jq, timeout and claude, or the claude that CLAUDE names.
+# claude runs in a throwaway config, with no credentials and its API at a closed port, so no
+# request leaves the machine. It needs jq, timeout and claude, or the one CLAUDE names.
 
 set -eu
 
@@ -24,19 +18,18 @@ case $claude in
 */*) claude=$PWD/$claude ;;
 esac
 
-# die prints a message of the script's and exits with status 1.
 die() {
     printf 'tools/layoutcheck: %s\n' "$*" >&2
     exit 1
 }
 
-# finding prints a finding and marks the check failed.
 finding() {
     printf '%s\n' "$*"
     status=1
 }
 
-# rooted finds each default directory of a component at the root.
+# rooted finds each default directory of a component at the root, which the bundles share: Claude
+# Code gives what such a directory holds to each of them.
 rooted() {
     for path in agents commands output-styles workflows monitors bin; do
         [ ! -e "$dir/$path" ] || finding "$path: every bundle loads it from the root;" \
@@ -66,6 +59,7 @@ loaded() {
     done
     # A directory of its own, as a repository's settings may add a marketplace of the same name.
     mkdir "$tmp/run"
+    # The init message comes before any model call, which fails at the closed port.
     (cd "$tmp/run" && ANTHROPIC_BASE_URL=http://127.0.0.1:9 timeout 20 "$claude" -p \
         --output-format stream-json --verbose layout </dev/null >"$tmp/stream" 2>"$tmp/err") ||
         true
@@ -83,7 +77,6 @@ main() {
     [ -f "$dir/$marketplace" ] || return 0
     status=0
     rooted
-    # The session's own config, with no credentials and no traffic but the API's.
     unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN \
         CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX CLAUDE_CODE_USE_FOUNDRY
     export CLAUDE_CONFIG_DIR="$tmp/config" DISABLE_AUTOUPDATER=1 \

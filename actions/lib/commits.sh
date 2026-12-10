@@ -3,12 +3,12 @@
 # that landed, a commit's size and a header's form. A check.sh sources it, after report.sh and
 # glob.sh:
 #
-#   pull_read             sets base, total, linked, trunk, default, head and title from the pull
-#                         request: its base, its commit count, its stack's size, its stack's
-#                         base, the default branch, its head branch and its title
-#   commits_list          sets commits, the SHA, parent count, message line count, first and
-#                         second parent of each commit, and after each the lines of its message,
-#                         and landed, the SHAs that take no finding; it needs head and base
+#   pull_read             sets base, total, linked, trunk, default, head and title: the pull
+#                         request's base, commit count, stack size and stack base, the default
+#                         branch, and its head branch and title. Outside a stack, trunk is base
+#   commits_list          sets commits: the SHA, parent count, message line count, first and
+#                         second parent of each commit, and after each the lines of its message.
+#                         It sets landed, the SHAs that take no finding, and needs head and base
 #   commit_size SHA BODY  prints the lines SHA changes out of the paths that EXCLUDE leaves in,
 #                         none where BODY says mechanical
 #   changed PATH FILTER   prints the lines that the files of the gh api PATH change, as the jq
@@ -18,23 +18,21 @@
 #   header NAME TEXT [RULE]  records the findings of the header TEXT, which NAME names, under
 #                         RULE, or each under its own rule: header, header-length, description
 #
-# It also sets types, header_form, which a header must match, temporary, which a temporary
-# commit's header matches, and the caps max_commit_lines, max_pr_lines and max_stack_prs.
-# Sourcing it runs nothing.
+# It also sets types, header_form, which a header must match, and the caps max_commit_lines,
+# max_pr_lines and max_stack_prs. temporary matches the header of a commit to fold in or rebase
+# away. Sourcing it runs nothing.
 
 # The skill fixes these, and no input changes them.
 types='feat fix refactor perf test docs style build ci chore revert'
 max_commit_lines=300 max_pr_lines=1000 max_stack_prs=5
 export max_commit_lines max_pr_lines max_stack_prs
 header_form="^(${types// /|})(\([a-z0-9._/-]+\))?!?: [^ ]"
-# A commit to fold in or rebase away gets that finding alone.
 temporary='^((fixup|squash|amend)!|wip([^[:alnum:]]|$))'
 export temporary
 commits='' base='' total='' linked='' trunk='' default='' head='' title=''
 export total linked trunk default title
 declare -A landed=()
 
-# pull_read reads the pull request's base, and its stack's, which is its own outside a stack.
 pull_read() {
     local pull
     pull=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '[.base.ref, .commits // 0, .stack.size // 0,
@@ -52,7 +50,6 @@ changed() {
     echo "$sum"
 }
 
-# A commit that says mechanical counts none, in its own size and in the pull request's.
 commit_size() {
     if [[ ${2,,} == *mechanical* ]]; then
         echo 0
@@ -79,8 +76,6 @@ header() {
     fi
 }
 
-# commits_list lists the commits, as its SHA, its counts of parents and lines and its first and
-# second parents' SHAs, then the lines of its message.
 commits_list() {
     local sha parents count first second i pulls brought inner other ahead others=()
     commits=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits?per_page=100" --jq '.[] | {sha,

@@ -1,14 +1,12 @@
 name: Banned terms
 description: >-
-  Warns on vague names and fillers in what a pull request adds: the paths and lines of its files,
-  its title, its description and its commit messages. It never blocks the merge.
+  Warns on vague names, fillers and history words in what a pull request adds: the paths and lines
+  of its files, its title, its description and its commit messages. It never blocks the merge.
 author: zadykian
 branding:
   icon: alert-triangle
   color: yellow
 
-# A job of the pull_request event runs it, of the types opened, edited, reopened and synchronize.
-# check.sh reads the pull request through gh api alone, and checks out nothing.
 inputs:
   token:
     description: The token that reads the pull request and keeps its comment.
@@ -29,6 +27,8 @@ inputs:
       **/packages.lock.json
       **/vendor/**
 
+# It reads the pull request through GitHub's API alone, and checks out nothing, so that it runs
+# none of the pull request's code.
 runs:
   using: composite
   steps:

@@ -1,7 +1,10 @@
 #!/bin/sh
-# Checks the lint plugin's hooks (docs/lint.md), and lib.sh's functions by sourcing it, in
-# throwaway repositories, a line a case; any case that fails fails the run. It is hermetic: HOME
-# and the git config are the run's own, and an SSH key made for the run signs the commits.
+# Checks the lint plugin's hooks (docs/lint.md) and the functions of hooks/lib.sh in throwaway
+# repositories:
+#
+#   tools/hookcheck
+#
+# HOME and the git config are the run's own, and an SSH key made for the run signs the commits.
 
 set -u
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -20,8 +23,7 @@ printf 'hookcheck@example.com namespaces="git" %s\n' "$(cat "$tmp/key.pub")" >"$
 printf '%s\n' '[user]' 'name = hookcheck' 'email = hookcheck@example.com' "signingKey = $tmp/key" \
     '[gpg]' 'format = ssh' '[gpg "ssh"]' "allowedSignersFile = $tmp/signers" '[commit]' \
     'gpgSign = true' '[init]' 'defaultBranch = main' >"$GIT_CONFIG_GLOBAL"
-# repo makes a repository at $2, the project by default, its makefile less the lines that start
-# with $1. A target logs its run, and fails on a file with BROKEN; all logs a probe of make's.
+# repo makes a repository at $2 or the project, its makefile less the lines that start with $1.
 repo() {
     dir=${2:-$project}
     git init -q "$dir" && grep -v "^${1:-none}" >"$dir/Makefile" <<'EOF' || return 1
@@ -33,18 +35,14 @@ EOF
     echo fine >"$dir/a.txt" && echo ignored.txt >"$dir/.gitignore" && git -C "$dir" add -A &&
         git -C "$dir" commit -q -m init && git -C "$dir" update-ref refs/remotes/origin/main HEAD
 }
-# commit commits every change of the project, signed, with the git options $@.
 commit() { git -C "$project" add -A && git -C "$project" "$@" commit -q -m change; }
-# put writes the line $2 to the project's file $1.
 put() { mkdir -p -- "$(dirname -- "$project/$1")" && printf '%s\n' "$2" >"$project/$1"; }
-# lib runs the command $@ in the project's tree with lib.sh sourced: $status, $tmp/out, $tmp/err.
 lib() {
     # shellcheck source=hooks/lib.sh
     (cd -- "$project" && . "$root/hooks/lib.sh" && "$@") >"$tmp/out" 2>"$tmp/err"
     status=$?
 }
-# hook pipes the JSON $2 into the hook $1 from the project's tree, as Claude Code runs it, with
-# $data as CLAUDE_PLUGIN_DATA where set, and $bare as the PATH: $status, $tmp/out, $tmp/err.
+# hook pipes the JSON $2 into the hook $1 from the project's tree, as Claude Code runs it.
 hook() {
     printf '%s\n' "$2" | (
         cd -- "$project" && export CLAUDE_PROJECT_DIR="$project" || exit 1
@@ -54,22 +52,19 @@ hook() {
     ) >"$tmp/out" 2>"$tmp/err"
     status=$?
 }
-# event pipes the JSON of the session's event $2, with the fields $3, into the hook $1.
 event() { hook "$1" "{\"session_id\": \"$session\", \"hook_event_name\": \"$2\", $3}"; }
 # edit pipes in PostToolUse's JSON for an Edit of the file $1, or the tool $2's. Its response
-# holds a quoted file_path that names another file, which the hook passes over.
+# holds a quoted file_path that names another file, which the hook must pass over.
 edit() {
     key=file_path
     [ "${2:-Edit}" != NotebookEdit ] || key=notebook_path
     event lint-file.sh PostToolUse "\"tool_name\": \"${2:-Edit}\", \"tool_input\": {\"$key\": \
 \"$1\"}, \"tool_response\": {\"filePath\": \"$1\", \"text\": \"\\\"file_path\\\": \\\"/no\\\"\"}"
 }
-# stop pipes in Stop's JSON, with stop_hook_active $1, false by default; started, SessionStart's.
 stop() { event lint-tree.sh Stop "\"stop_hook_active\": ${1:-false}"; }
 started() { event lint-tree.sh SessionStart '"source": "startup"'; }
 # say adds the line $* to the reasons the case fails.
 say() { printf '%s\n' "$*" >>"$tmp/why"; }
-# exits checks the last run's status, $1.
 exits() { [ "$status" -eq "$1" ] || say "status $status, not $1"; }
 # holds checks that the last run's stream $1, out or err, holds each text after it, or nothing.
 holds() {
@@ -77,30 +72,24 @@ holds() {
     [ $# -gt 0 ] || [ -z "$got" ] || say "std$stream holds: $got"
     for text; do grep -qF -- "$text" "$tmp/$stream" || say "std$stream lacks '$text': $got"; done
 }
-# doubt checks that vouch fails in the project's tree, with the cause $1.
 doubt() { lib vouch && exits 1 && holds out "$1"; }
-# quiet checks that the last run exited with status 0 and wrote nothing.
 quiet() { exits 0 && holds out && holds err; }
-# noticed checks that the last run exited with status 0, showing the user that no gate ran as $1.
 noticed() { exits 0 && holds err && holds out '{"systemMessage": "lint: no gate ran in ' "$1"; }
-# logs checks that the log holds the lines $@ alone, as the targets ran.
 logs() {
     want=$(printf '%s\n' "$@") got=$(cat "$HOOKCHECK_LOG")
     [ "$got" = "$want" ] || say "the log holds [$got], not [$want]"
 }
-# tool pipes PreToolUse's JSON for the tool $1, with the tool_input $2, into the hook $3.
 tool() {
     hook "$3" "{\"session_id\": \"$session\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \
 \"$1\", \"tool_input\": $2}"
 }
-# denies checks that the last run exited 0 and denied the tool call, its reason holding each text.
 denies() { exits 0 && holds err && holds out '"permissionDecision": "deny"' "$@"; }
-# begin starts the case that the line $1 names, in a project directory of its own.
 begin() {
     n=$((n + 1)) name=$1 project=$tmp/r$n HOOKCHECK_LOG=$tmp/log$n data=$tmp/data$n session=s$n
     mkdir "$project" && : >"$HOOKCHECK_LOG" && : >"$tmp/why"
 }
-# verdict prints the case's line: FAIL for the reasons its checks gave, or for a step that failed.
+# verdict prints the case's line: FAIL for the reasons its checks gave, or for the status of the
+# command before it.
 verdict() {
     code=$? && [ "$code" -eq 0 ] || [ -s "$tmp/why" ] || say "a step failed with status $code"
     [ -s "$tmp/why" ] || { printf 'ok    %s\n' "$name" && return; }

@@ -1,7 +1,6 @@
 #!/bin/bash
 # Warns where the commits of pull request $PR of $GH_REPO break the rules of the commits skill:
-# the form of their messages, a temporary commit and a commit's size. EXCLUDE
-# holds the input that action.yml describes. actions/lib/commits.sh lists the commits.
+# the form of their messages, a temporary commit and a commit's size.
 
 set -euo pipefail
 # A $(...) fails as its command fails. A length counts characters, not bytes.

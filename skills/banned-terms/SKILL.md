@@ -1,9 +1,9 @@
 ---
 name: banned-terms
 description: >-
-  Keep vague names and fillers, such as helper, utils, misc and simply, out of new code and prose.
-  Use when naming a file, type, function or variable, and when writing a comment, a doc, a commit
-  message, or a pull request's title and body.
+  Keep vague names, fillers and history words, such as helper, utils, simply and no longer, out
+  of new code and prose. Use when naming a file, type, function or variable, and when writing a
+  comment, a doc, a commit message, or a pull request's title and body.
 paths:
   - "**/*.md"
   - "**/*.go"
@@ -34,7 +34,9 @@ paths:
 
 A name says what its code does, and a sentence says something. The terms below do neither. Keep
 them out of the names of files, types, functions and variables, and out of comments, docs, commit
-messages and pull requests.
+messages and pull requests. Keep the history words, such as `no longer`, out of files alone,
+decision records and changelogs aside. A file says what holds now, as the `writing` skill sets,
+while commit messages, pull requests, decision records and changelogs tell history.
 
 ## The repository's rules
 
@@ -51,15 +53,33 @@ of the pull-requests skill says. The rule is the first term of the term's group 
 ## The terms
 
 The terms are in [terms.json](terms.json), beside this file: an array of groups, each of its
-`terms` and a `hint` on what to write instead. Read the file before you name something or write
-prose. [The action](#the-action) reads the same file.
+`terms` and a `hint` on what to write instead. A group's `only`, set to `files`, keeps it to the
+files, and its `skip` lists the globs of the files it skips. Read the file before you name
+something or write prose. [The action](#the-action) reads the same file.
+
+The history words skip decision records and changelogs under the usual names that the group's
+`skip` lists, such as `docs/adr/`, `docs/decisions/`, `CHANGELOG.md` and `NEWS.md`. A record or a
+changelog of another name warns, and its author accepts the finding with an `Accepts` footer, as
+[the repository's rules](#the-repositorys-rules) say.
+
+The history words match in code too: in a name, such as `previouslyFocused`, and in a message,
+such as "the link is no longer valid". Name the state that holds now, as the table under
+[What to write instead](#what-to-write-instead) shows.
 
 ## How a term matches
 
-A term matches a whole word, in any case. A text splits into words at each character other than a
-letter or a digit, and again at each hump of camelCase and PascalCase. So `HTTPHelper` gives
-`http` and `helper`. A `\n`, `\r` or `\t` reads as a space too, so `\thelper` gives `helper` and
-`thelper`.
+A term matches a whole word, in any case. A text splits into words at each character other than an
+ASCII letter or digit, and again at each hump of camelCase and PascalCase. So `HTTPHelper` gives
+`http` and `helper`, and `使用helper函数` gives `helper`. A `\n`, `\r` or `\t` reads as a space
+too, so `\thelper` gives `helper` and `thelper`.
+
+A term of several words, a phrase, matches its words in a row, so `noLonger` matches `no longer`.
+
+- A phrase keeps within a run of text, which each `.`, `,`, `;`, `:`, `!`, `?` and `|` ends. So
+  "Answer no. Longer runs fail." and a table's `| no | longer |` match none.
+- An escape between its words reads as a space alone, so `no\tlonger` matches `no longer`.
+- A line's end splits no phrase, as wrapped prose breaks lines anywhere. The finding names the
+  first line and quotes both. In a file, it needs both lines added, one after the other.
 
 A path from the root names the system's files, not yours, so no term matches in it. It starts at
 a `/` with no letter, digit, `.`, `_`, `-`, `~`, `/` or `}` before it, nor a quote that closes a
@@ -84,7 +104,8 @@ So:
 
 ## What to write instead
 
-Name the code by what it does, and split a grab-bag module by purpose:
+Name the code by what it does, split a grab-bag module by purpose, and name a state by what holds
+now:
 
 | Instead of                         | Write                                   |
 | ---------------------------------- | --------------------------------------- |
@@ -93,6 +114,9 @@ Name the code by what it does, and split a grab-bag module by purpose:
 | `processStuff(items)`              | `chargeOrders(orders)`                  |
 | "Add tests, docs, etc."            | "Add tests and docs."                   |
 | "Simply run `make lint`."          | "Run `make lint`."                      |
+| "It no longer retries."            | "It fails on the first error."          |
+| `previouslyFocused`                | `returnFocusTo`                         |
+| "The link is no longer valid."     | "The link has expired."                 |
 
 ## Scope
 
@@ -105,6 +129,6 @@ though the action warns on it.
 
 The toolkit's [`banned-terms` action][action] warns on these terms in what a pull request adds. It
 reads the lines, the paths of the files added or renamed, the title and body, and the commit
-messages. It never blocks the merge.
+messages. A group whose `only` is `files` reads the files alone. It never blocks the merge.
 
 [action]: https://github.com/zadykian/toolkit/tree/main/actions/banned-terms

@@ -1,31 +1,19 @@
 #!/bin/sh
-# Checks the marketplace's bundles and its version in the work tree, against the last release, as
-# tools/lastrelease finds it: the highest tag vX.Y.Z that HEAD reaches.
+# Checks the marketplace's bundles, their skills and hooks, and its version against the last
+# release. Run it from the repository's root:
 #
-# The marketplace has one version, X.Y.Z, its metadata.version, and each bundle in it gives the
-# same, as Claude Code updates a plugin only when its version changes. Each bundle takes its skills
-# from the repository's root, source ./ with strict false, and lists each as ./skills/NAME. Each
-# directory of skills/ holds SKILL.md and is in one bundle. A hook's script,
-# ${CLAUDE_PLUGIN_ROOT}/PATH, is an executable file.
-#
-# A change need not raise the version, as the commits since the last release may land unreleased,
-# but it is never below that release's. Raised, it is the version they call for, as bump says.
-#
-# Each finding goes to stdout, and any fails the check. Without a marketplace, there is nothing to
-# check. It needs git and jq. Run it from the repository's root.
+#   tools/versioncheck
 
 set -eu
 
 marketplace=.claude-plugin/marketplace.json
 semver='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 
-# die prints a message of the script's and exits with status 1.
 die() {
     printf 'tools/versioncheck: %s\n' "$*" >&2
     exit 1
 }
 
-# finding prints a finding and marks the check failed.
 finding() {
     printf '%s\n' "$*"
     status=1
@@ -42,6 +30,7 @@ entries() {
         "\(.version == $v)\t\([.skills[]?] | join(" "))"' "$marketplace" >"$tmp/entries"
     while IFS="$(printf '\t')" read -r name rooted versioned skills; do
         [ "$rooted" = true ] || finding "$name: its source is not ./ with strict false"
+        # Claude Code updates a plugin only when its version changes.
         [ "$versioned" = true ] || finding "$name: its version is not the marketplace's, $1"
         [ -n "$skills" ] || finding "$name: it lists no skill"
         for skill in $skills; do
@@ -90,12 +79,10 @@ hooks() {
 }
 
 # bump sets next to the version that the commits since the tag $1 call for, and why to the reason.
-# A breaking change, by a ! before its header's colon or a BREAKING CHANGE: footer, bumps the
-# major, or the minor before 1.0. A feat bumps the minor, and any other commit the patch. It
-# leaves out merge commits, as a merge's message may quote a pull request's body, footers included.
 bump() {
     major=${1#v} minor=${1#v*.} patch=${1##*.}
     major=${major%%.*} minor=${minor%.*}
+    # A merge's message may quote a pull request's body, footers included.
     git log --no-merges --format='%h %s' "refs/tags/$1..HEAD" >"$tmp/log"
     breaking=$(sed -En 's/^([0-9a-f]+) [a-z]+(\([^)]*\))?!: .*/\1/p' "$tmp/log" | head -n 1)
     [ -n "$breaking" ] || breaking=$(git log -1 --no-merges --format=%h -E \
@@ -116,6 +103,7 @@ bump() {
 released() {
     printf '%s\n' "$1" | grep -Eqx "$semver" || return 0
     last=$("$(dirname -- "$0")/lastrelease")
+    # The commits since the last release may land unreleased, at its version.
     if [ -z "$last" ] || [ "$1" = "${last#v}" ]; then
         return 0
     elif higher "$1" "${last#v}"; then

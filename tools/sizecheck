@@ -1,20 +1,25 @@
 #!/bin/sh
-# Keeps the files short: each is at most 300 lines. It checks the files git lists, new ones
-# included but not those it ignores, or those of the FILEs it caps:
+# Keeps the files short: fails where a Markdown, YAML or shell file runs over its line cap. It
+# checks the FILEs, or else each file that git does not ignore:
 #
 #   tools/sizecheck [FILE...]
-#
-# It caps Markdown, YAML and shell scripts, found by extension or shebang. Data files, such as
-# TOML, JSON and licenses, are of no kind it caps. The Vale styles in .vale/styles/, errata-ai's
-# word lists, are exempt, as they are not written here. Each finding goes to stdout as PATH:
-# message, and any fails the check. Run it from the root.
 
 set -eu
 
-# max is the cap, in lines.
 max=300
+agent_max=200
 
-# exempt says whether the file $1 is generated or vendored.
+# cap prints the cap of the file $1, lower for a file that an agent reads whole into its context.
+cap() {
+    case $1 in
+    CLAUDE.md | */CLAUDE.md | AGENTS.md | */AGENTS.md | .claude/rules/* | */.claude/rules/*)
+        echo "$agent_max"
+        ;;
+    *) echo "$max" ;;
+    esac
+}
+
+# exempt says whether the file $1 is vendored, as errata-ai's Vale styles are.
 exempt() {
     case $1 in
     .vale/styles/*) return 0 ;;
@@ -40,8 +45,9 @@ main() {
         ! exempt "$file" || continue
         # awk counts a last line without its newline too.
         lines=$(awk 'END { print NR }' "$file")
-        if [ "$lines" -gt "$max" ]; then
-            printf '%s: %d lines, over the cap of %d\n' "$file" "$lines" "$max"
+        limit=$(cap "$file")
+        if [ "$lines" -gt "$limit" ]; then
+            printf '%s: %d lines, over the cap of %d\n' "$file" "$lines" "$limit"
             status=1
         fi
     done <"$tmp/files"

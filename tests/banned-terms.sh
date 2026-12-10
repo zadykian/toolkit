@@ -116,13 +116,15 @@ How to fix it:
 Names no responsibility: name what it does"
 
 # The groups of the skill's terms.json, which jq reads apart from check.sh: TERMS, a tab and HINT
-# a line. The first term of each warns, with its group's rule.
+# a line. The first term of each warns on a file's line, which every group reads, with its
+# group's rule.
 groups=$(jq -r '.[] | [(.terms | join(", ")), .hint] | join("\t")' \
     "$ROOT/skills/banned-terms/terms.json") || true
 start warns-on-each-group-of-the-skills-terms
 [ -n "$groups" ] || fail "skills/banned-terms/terms.json lists no group"
-title="feat: $(cut -f1 <<<"$groups" | sed 's/,.*//' | paste -sd ' ' -)"
-titled "$title"
+text=$(cut -f1 <<<"$groups" | sed 's/,.*//' | paste -sd ' ' -)
+files "$(changed a.md "@@ -0,0 +1 @@
++$text" added)"
 check banned-terms
 while IFS=$'\t' read -r terms hint; do
     summarizes "#### $terms
@@ -130,12 +132,68 @@ while IFS=$'\t' read -r terms hint; do
 The rule: $skill
 Its key: \`${terms%%,*}\`
 
-- The title says \`${terms%%,*}\`: \`$title\`
+- \`a.md:1\`: The added line says \`${terms%%,*}\`: \`$text\`
 
 How to fix it:
 
 $hint"
 done <<<"$groups"
+
+# The history words keep to files, and skip decision records and changelogs.
+start keeps-the-history-words-to-files
+titled 'fix: it no longer hangs'
+commits $'fix: stop the hang\n\nIt previously hung.'
+files "$(changed README.md $'@@ -1 +1 @@\n+It no longer hangs, as the cache was formerly cold.')" \
+    "$(changed docs/adr/0002-cache.md $'@@ -0,0 +1 @@\n+We previously kept no cache.' added)" \
+    "$(changed CHANGELOG.md $'@@ -1 +1 @@\n+- The cache no longer drops keys.')"
+check banned-terms
+warns "file=README.md,line=1::The added line says \`no longer\`"
+warns "file=README.md,line=1::The added line says \`formerly\`"
+warnings 2
+
+# The usual names of a decision record or a changelog, in either case where one is common. A code
+# file named alike still warns.
+start skips-the-history-words-in-records-and-changelogs
+pages=()
+for path in docs/decisions/0001-cache.md docs/architecture/decisions/0001-cache.md \
+    doc/ADR/0001-cache.md docs/adrs/0001-cache.md CHANGES.md HISTORY.md NEWS.md changelog.md \
+    Changelog.md debian/changelog docs/changelog.rst .changeset/cool-cats.md \
+    changelog.d/1.fixed.md CHANGELOG/v1.29.md src/changes.go src/news.go; do
+    pages+=("$(changed "$path" $'@@ -1 +1 @@\n+- The cache no longer drops keys.')")
+done
+files "${pages[@]}"
+check banned-terms
+warns "file=src/changes.go,line=1::The added line says \`no longer\`"
+warns "file=src/news.go,line=1::The added line says \`no longer\`"
+warnings 2
+
+# A phrase that a line's end splits matches at its first line, where the next line adds the rest.
+start matches-a-phrase-across-a-line-end
+files "$(changed a.md '@@ -1,2 +1,6 @@
++It no
++longer hangs, and it no
+-old
++longer waits. It is no.
++Longer runs fail.
+ Answer no
++longer.')"
+check banned-terms
+at="The added line and the next say \`no longer\`"
+warns "file=a.md,line=1::$at: \`It no longer hangs, and it no\`"
+warns "file=a.md,line=2::$at: \`longer hangs, and it no longer waits. It is no.\`"
+warnings 2
+
+# An escape reads as a plain space between a phrase's words.
+start matches-a-phrase-across-an-escape
+files "$(changed a.go '@@ -0,0 +1,3 @@
++msg := "It is no\tlonger here"
++msg := "\tno longer here"
++msg := "It is no\nlonger\there"' added)"
+check banned-terms
+warns "file=a.go,line=1::The added line says \`no longer\`"
+warns "file=a.go,line=2::The added line says \`no longer\`"
+warns "file=a.go,line=3::The added line says \`no longer\`"
+warnings 3
 
 start quotes-a-backtick
 titled $'fix: drop  the `utils`\tmodule'
