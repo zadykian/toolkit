@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# The cases of tools/versioncheck, in work, a repository whose marketplace has one bundle, a, of
+# The cases of tools/versioncheck, in work, a repository whose marketplace, m, has one bundle, a, of
 # the skill x. Each case changes the work tree, and checks the findings on it. A release is a
 # lightweight tag, as gh release create makes it.
 
@@ -35,9 +35,17 @@ merge() {
 # omitted.
 catalog() {
     mkdir -p .claude-plugin
-    jq -n --arg version "$1" --arg bundle "${2:-$1}" '{metadata: {version: $version},
+    jq -n --arg version "$1" --arg bundle "${2:-$1}" '{name: "m", metadata: {version: $version},
         plugins: [{name: "a", source: "./", strict: false, version: $bundle,
         skills: ["./skills/x"]}]}' >.claude-plugin/marketplace.json
+}
+
+# settings writes .claude/settings.json, which declares the marketplace m at the ref $1, or with
+# none where omitted.
+settings() {
+    mkdir -p .claude
+    jq -n --arg ref "${1-}" '{extraKnownMarketplaces: {m: {source: ({source: "github",
+        repo: "o/r"} + if $ref == "" then {} else {ref: $ref} end)}}}' >.claude/settings.json
 }
 
 # passes checks that tools/versioncheck passes the work tree.
@@ -149,3 +157,19 @@ merge 'feat: add it'
 git tag v1.2.3
 merge 'fix: mend it'
 calls 1.2.4 2.0.0 'since v1.2.3 call for, 1.2.4: no commit is a feature or a breaking change'
+
+setup checks-the-pin-in-the-settings
+start 1.2.3
+settings v1.2.3
+passes
+settings v1.2.2
+finds '.claude/settings.json declares the marketplace m at v1.2.2, not at v1.2.3: set its "ref" to v1.2.3'
+settings
+finds 'declares the marketplace m with no ref, not at v1.2.3'
+jq -n '{extraKnownMarketplaces: {n: {source: {source: "github", repo: "o/n"}}}}' \
+    >.claude/settings.json
+passes
+printf '{' >.claude/settings.json
+step "$ROOT/tools/versioncheck"
+exits 1
+prints 'tools/versioncheck: cannot read .claude/settings.json'

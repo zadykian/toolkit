@@ -10,7 +10,7 @@ pin it.
 ```sh
 make lint                          # every gate, as CI's lint job runs them
 make vale FILES='PATHS'            # one gate, on some files
-make versions                      # the bundles, and the version against the last release
+make versions                      # the bundles, the version against the last release, the pin
 make hooks                         # the hooks, against throwaway repositories
 make test                          # every case, as CI's test job runs them
 tests/run NAME...                  # the cases of tests/NAME.sh alone
@@ -46,10 +46,11 @@ counted as errors.
 - A skill is generic, and reads no notes of a repository's. It names no repository's paths, jobs,
   terms, people or languages: those go in the repository's CLAUDE.md or `.claude/rules/`. A skill
   names another by its bare name, as the two install paths name them differently.
-- The last pull request of a stack raises the version, in the catalog's `metadata.version` and in
-  each bundle, as [Versions](README.md#versions) says. `make versions` checks the raise. A break
-  says what a repository must change in its commit's `BREAKING CHANGE:` footer, which the
-  release's notes give.
+- The last pull request of a stack raises the version, as [Versions](README.md#versions) says: in
+  the catalog's `metadata.version`, in each bundle, and in the marketplace's `"ref"` in
+  `.claude/settings.json`. The `"ref"` names the tag that the release makes. `make versions`
+  checks the raise. A break says what a repository must change in its commit's
+  `BREAKING CHANGE:` footer, which the release's notes give.
 - The repository is public: no secret, employer's name, internal host or address goes in.
 - Prose keeps to the [writing](skills/writing/SKILL.md#the-caps-and-vale) skill, as Vale, rumdl and
   `tools/sizecheck` check it.

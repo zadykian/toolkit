@@ -1,12 +1,13 @@
 #!/bin/sh
-# Checks the marketplace's bundles, their skills and hooks, and its version against the last
-# release. Run it from the repository's root:
+# Checks the marketplace's bundles, their skills and hooks, its version against the last release,
+# and its pin in .claude/settings.json. Run it from the repository's root:
 #
 #   tools/versioncheck
 
 set -eu
 
 marketplace=.claude-plugin/marketplace.json
+settings=.claude/settings.json
 semver='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 
 die() {
@@ -115,6 +116,20 @@ released() {
     fi
 }
 
+# pinned checks that the settings, where they declare the marketplace, pin it at the version $1.
+pinned() {
+    [ -f "$settings" ] || return 0
+    name=$(jq -r '.name // ""' "$marketplace")
+    pin=$(jq -r --arg name "$name" --arg tag "v$1" \
+        '.extraKnownMarketplaces[$name].source // empty | select(.ref != $tag) |
+        if .ref then "at \(.ref)" else "with no ref" end' "$settings") ||
+        die "cannot read $settings"
+    # The release commit raises the pin with the version. Until the release makes the tag, a
+    # session keeps the marketplace it has.
+    [ -z "$pin" ] ||
+        finding "$settings declares the marketplace $name $pin, not at v$1: set its \"ref\" to v$1"
+}
+
 main() {
     command -v jq >/dev/null || die "no jq"
     [ -f "$marketplace" ] || return 0
@@ -129,6 +144,7 @@ main() {
     skills
     hooks
     released "$version"
+    pinned "$version"
     return "$status"
 }
 
