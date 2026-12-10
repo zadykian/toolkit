@@ -17,8 +17,8 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 | flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases |
 | flow   | repo-settings   | `/flow:repo-settings`, by hand       | Checks the settings stacks land by    |
 | docs   | writing         | by Claude as it edits a file         | The policy for docs, comments, help   |
-| docs   | trim            | `/docs:trim FILE...`                 | Trims comments and docs to the policy |
-| lint   | split-file      | `/lint:split-file FILE`              | Splits a file over the line cap       |
+| docs   | trim            | `/docs:trim FILE...`                 | Trims files to the writing policy     |
+| lint   | split-file      | `/lint:split-file FILE`              | Splits a source file over its cap     |
 | lint   | banned-terms    | by Claude as it writes code or prose | Keeps vague names and fillers out     |
 | lint   | its hooks       | after each edit, and as Claude stops | Run the repository's own lint gates   |
 | lean   | cost            | `/lean:cost [SESSION...]`, by hand   | Reports what sessions cost, and why   |

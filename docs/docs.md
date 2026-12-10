@@ -36,10 +36,11 @@ and sets no cap, term or exception of its own. It may hold:
 
 ## trim
 
-Trims code comments or Markdown docs to the policy, keeping every fact in the one place it
-belongs. It deletes narration and what restates the code or the help, and rewrites each sentence
-Vale flags. It changes comments, never code. Claude uses it on files that fail Vale or the
-policy's caps, or as `/docs:trim FILE...`.
+Trims docs, comments, agent context files and the text in code to the policy. It deletes what
+the code, a name or the help already says, reshapes a page into the policy's parts, and rewrites
+each sentence Vale flags. It changes text, never behaviour, and changes a test that asserts a text
+it changes. Claude uses it on files that fail Vale or the policy's caps, or as
+`/docs:trim FILE...`.
 
 The policy holds in every repository. The repository's CLAUDE.md or `.claude/rules/` names facts
 alone:
