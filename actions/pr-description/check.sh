@@ -20,7 +20,7 @@ problem_md='## Problem
 What is wrong or missing today, and why it matters: one to three sentences. Closes #12.'
 changes_md='## Changes
 
-- One bullet per high-level change, said by behavior, not by file.'
+- One bullet per high-level change, said by behavior, not by file. Views may follow.'
 footer_md='BREAKING CHANGE: what changed, and what callers must do.'
 
 # template prints the parts $1, $2... of the form as a Markdown code block.

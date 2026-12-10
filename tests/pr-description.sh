@@ -111,6 +111,11 @@ describe warns-on-code-alone "$head"$'## Problem\n\n~~~\n# log\n~~~~'"$changes"
 warns "\`## Problem\`, line 3 of the description, holds no prose."
 warnings 1
 
+# Views after the bullets, of any count and length, raise no finding and count no word.
+view=$'\n\nIts files:\n\n```diff\n actions/\n+  check.sh   # warns on it\n```'
+describe passes-views-after-the-bullets "$clean$view$view$view"
+warnings 0
+
 describe passes-bullets-of-each-marker "$head$problem"$'\n\n## Changes\n\n* A check.\n+ Its cases.'
 warnings 0
 

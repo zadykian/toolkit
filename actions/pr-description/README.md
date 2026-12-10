@@ -16,13 +16,14 @@ What is wrong or missing today, and why it matters: one to three sentences. Clos
 
 ## Changes
 
-- One bullet per high-level change, said by behavior, not by file.
+- One bullet per high-level change, said by behavior, not by file. Views may follow.
 
 BREAKING CHANGE: what changed, and what callers must do.
 ```
 
 `{NAME}` is the pull request's title, word for word. The `BREAKING CHANGE:` footer goes where
-the title has `!`. An attribution line, such as `🤖 Generated with [Claude Code](...)`, and
+the title has `!`. A view is a fenced code block, such as a `diff` of a file tree, and its lines
+count no word. An attribution line, such as `🤖 Generated with [Claude Code](...)`, and
 paragraphs of a link alone after it, such as a session's, may end the description.
 
 ## Rules

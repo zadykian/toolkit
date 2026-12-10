@@ -26,7 +26,8 @@ and stays whole where it has none. Claude uses it as it opens pull requests, or 
 with the `github/gh-stack` extension.
 
 A pull request's description opens with its title, word for word, in its one level-1 heading,
-`# {NAME}`. Then come `## Problem`, one to three sentences, and `## Changes`, bullets by behavior.
+`# {NAME}`. Then come `## Problem`, one to three sentences, and `## Changes`, bullets by behavior,
+then any views of the change's shape: a file tree, a diff of a type, a Mermaid diagram.
 A `BREAKING CHANGE:` footer, among its footers, goes where the title has `!`. It runs to 200 words
 at most, not counting the title, the footers and the attribution line. A repository copies
 [the skill's template][pr-template] to `.github/pull_request_template.md`, and GitHub then fills

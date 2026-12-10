@@ -124,7 +124,7 @@ What is wrong or missing today, and why it matters: one to three sentences. Clos
 
 ## Changes
 
-- One bullet per high-level change, said by behavior, not by file.
+- One bullet per high-level change, said by behavior, not by file. Views may follow.
 
 BREAKING CHANGE: what changed, and what callers must do.
 ```
@@ -132,10 +132,49 @@ BREAKING CHANGE: what changed, and what callers must do.
 - `# {NAME}` comes first: the pull request's title, word for word, and the description's one
   level-1 heading.
 - `## Problem` follows it: one to three sentences, and the issue it closes, if any.
-- `## Changes` holds bullets by behavior, not by file.
+- `## Changes` holds bullets by behavior, not by file. Views of the change's shape may follow
+  them, as many as help a reviewer. Each is a code block after a line of text: a `diff` of a shape
+  that exists, a plain block of a new one, or a Mermaid diagram.
 - No other sections or headings, at any level. GitHub shows a PR's place in its stack, so the
   description doesn't. 200 words at most, not counting code blocks, HTML comments, the title,
   the footers (the last paragraph of `Token: value` lines) or the attribution line.
+
+### Views
+
+A view shows what the bullets say, in the smallest form that makes it plain. The files that
+change, and what each owns, as a file tree:
+
+```diff
+ internal/payments/
+ ├── gateway.go        # PaymentGateway, the interface
++├── retry.go          # RetryPolicy, with exponential backoff
+ └── stripe.go         # StripeClient, behind the gateway
+```
+
+A type or a contract that changes, as a diff of its code:
+
+```diff
+ type RetryPolicy struct {
+ 	MaxAttempts int
++	BaseDelay   time.Duration
+ }
+```
+
+A flow between parts, in Mermaid, which GitHub renders:
+
+```mermaid
+sequenceDiagram
+    participant Checkout
+    participant RetryPolicy
+    participant Gateway
+    Checkout->>RetryPolicy: Charge(order)
+    RetryPolicy->>Gateway: Charge(order)
+    Gateway-->>RetryPolicy: timeout
+    RetryPolicy->>Gateway: Charge(order), after backoff
+    Gateway-->>Checkout: receipt
+```
+
+A call tree or pseudocode suits a change of control flow. A small fix needs no view.
 
 ## 5. Verify
 
