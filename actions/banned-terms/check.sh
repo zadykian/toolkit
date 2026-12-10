@@ -1,8 +1,7 @@
 #!/bin/bash
 # Warns on the terms of the banned-terms skill in what pull request $PR of $GH_REPO adds: the
-# paths and lines of its files, its title, its description and its commit messages. It reads the
-# environment that lib/report.sh names, and never fails the job. It skips the files that the globs
-# of $EXCLUDE match, as lib/glob.sh reads them.
+# paths and lines of its files, its title, its description and its commit messages. It never fails
+# the job.
 # shellcheck disable=SC2016 # The jq programs' $ variables are jq's, in single quotes.
 
 set -euo pipefail
@@ -14,19 +13,9 @@ set -euo pipefail
 report_start banned-terms
 skill=$(file_url skills/banned-terms/SKILL.md)
 
-# The list is skills/banned-terms/terms.json, which the skill reads too, and no input changes it.
-# The runner downloads the whole repository at the action's ref, skills/ included. The file holds
-# one array of groups, each {"terms": [TERM...], "hint": HINT}, as group checks: a TERM at least,
-# each with a letter or a digit, and a HINT that is not blank. A group's "except", where it has one,
-# lists the regexes of well-known names that hold its terms, each of one line, that compile. Its
-# "only", where it has one, is "files": the group skips the title, the description and the commits.
-# Its "skip" lists the globs of the files it skips, each of one line. A term splits into words at
-# each character other than a letter or a digit, and a term of several words is a phrase, its words
-# joined by a space. config holds on its first line the index, {TERM: KEY}, on its second the
-# groups' regexes as one JSON string, on its third the scopes, {KEY: {only, skip}}, then each
-# group's rule, its KEY, TITLE and HINT, whose line ends become spaces. A group's key is its first
-# term, a phrase's spaces as -, which an Accepts line names. config is empty where the file holds
-# no such array.
+# The skill reads the list too, and no input changes it. The runner downloads the whole
+# repository at the action's ref, skills/ included. A group's key, which an Accepts line names, is
+# its first term, a phrase's spaces as -.
 list=skills/banned-terms/terms.json
 json=$GITHUB_ACTION_PATH/../../$list
 [ -f "$json" ] || cannot_check "$list, which lists the terms, is missing."
@@ -61,19 +50,9 @@ rule unread 'Files with no patch' "$readme#limits" "GitHub gives no patch of a b
 a large one, so the check reads its path alone. Check the text that it adds by hand, or skip it \
 with \`exclude\`."
 
-# The jq functions of a scan. terms gives each term of $index that the text . holds, once. It
-# first drops each match of $except, a well-known name, as Go's t.Helper(). It splits its
-# tokens at each character other than a letter or a digit, then at each hump of camelCase,
-# as getHTTPResponse gives get, http and response. A phrase matches its words in a row. It reads \n, \r and \t as a space too, so
-# \tname gives name and tname. It drops each path from the root, as /etc/hosts, whose names
-# are the system's: a / that no letter, digit, ., _, -, ~, / or } precedes, nor a quote that
-# closes a word, and the letters, digits, ., _, - and / after it. A test of the text first skips
-# most lines.
-# find gives a finding of each, a line of KEY, MESSAGE, FILE and LINE, separated by tabs. file,
-# pull and commit find those of a file, a pull request and a commit, line by line. file reads the
-# path of a file added or renamed, and numbers each line of the new side from its hunk's header,
-# @@ -OLD +NEW @@, to read the lines added. A file that changes with no patch takes a note. pull
-# skips the description's `Accepts:` lines, which quote the term that they accept.
+# find matches as the skill's section "How a term matches" says. It tests the text for each term's
+# first word before it splits the text, as the test skips most lines at the cost of one regex.
+# pull skips the description's `Accepts:` lines, which quote the term that they accept.
 defs='($index | keys | map(split(" ")[0]) | unique | join("|")) as $any
 | ($index | keys | map(select(contains(" ")) | {term: ., words: split(" ")})) as $phrases
 | def tokens: [ascii_downcase | scan("[a-z0-9]+|[.,;:!?|]")];
@@ -136,7 +115,6 @@ defs='($index | keys | map(split(" ")[0]) | unique | join("|")) as $any
     | find(if $i == 0 then "The subject of commit `\($sha)`"
         else "Line \($i + 1) of commit \("\($sha) \($lines[0])" | code)" end; ""; ""; $lines[$i + 1]);'
 
-# scan prints the findings of the jq filter $1, of defs, on its input.
 scan() {
     jq -r --argjson index "$index" --argjson except "$except" "$defs $1"
 }
@@ -145,15 +123,13 @@ found=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" | scan '
 found+=$(gh api "repos/$GH_REPO/pulls/$PR" | scan pull)$'\n'
 found+=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits?per_page=100" |
     scan '.[] | commit')$'\n'
-# only and skip hold each group's scope, by its key: files where it reads files alone, and the
-# globs of the files it skips, a line each. A finding with no file is one of the title, the
-# description or a commit.
 declare -A only skip
 while IFS=$'\t' read -r key scope glob; do
     only[$key]=$scope
     [ -z "$glob" ] || skip[$key]+=$glob$'\n'
 done < <(jq -r 'to_entries[] | .key as $key | .value.only as $only
     | (.value.skip[] // "") | [$key, $only, .] | join("\t")' <<<"$scopes")
+# A finding with no file is one of the title, the description or a commit.
 while IFS=$'\t' read -r key message file line; do
     [ -n "$key" ] || continue
     [ -z "$file" ] || ! excluded "$file" || continue

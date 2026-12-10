@@ -1,7 +1,6 @@
 #!/bin/bash
 # Warns where the title or the body of issue $ISSUE of $GH_REPO strays from the form that section
-# 3 of the issue skill sets. It reads the issue with $GH_TOKEN, lib/markdown.sh its body, and
-# lib/report.sh reports the findings.
+# 3 of the issue skill sets.
 
 set -euo pipefail
 # A $(...) fails as its command fails. A length counts characters, not bytes.
@@ -15,17 +14,15 @@ report_start issue
 
 skill=$(file_url skills/issue/SKILL.md)
 url=$skill#3-write-it
-# The skill fixes these, and no input changes them: the labels of the issue form's fields, in its
-# order, and those it requires; the types and the form of a header, as the commits skill sets a
-# commit's; and the most characters of a title and of a body.
+# The skills fix these, and no input changes them. The commits skill fixes the types, a header's
+# form and the title's cap, and the issue skill the labels and the body's cap.
 labels=('Summary' 'Today' 'Proposal' 'Pull requests' 'Waits' 'Open decisions')
 required=('Summary' 'Today' 'Proposal')
 types='feat fix refactor perf test docs style build ci chore revert'
 header_form="^(${types// /|})(\([a-z0-9._/-]+\))?!?: [^ ]"
 max_title=72 max_body=4000
-# The body of section 3's example, which the fixes quote as a Markdown code block. Its backticks
-# are Markdown's, never a command.
-# shellcheck disable=SC2016
+# The body of section 3's example, which the fixes quote.
+# shellcheck disable=SC2016 # Its backticks are Markdown's, never a command.
 form_md='### Summary
 
 SUMMARY. Line references are to main SHA.
@@ -38,7 +35,6 @@ SUMMARY. Line references are to main SHA.
 
 - Do Y.'
 skeleton=$(printf '~~~markdown\n%s\n~~~' "$form_md")
-# The labels, and those required, joined by commas, as the fixes list them.
 printf -v listed '%s, ' "${labels[@]}" && listed=${listed%, }
 printf -v needed '%s, ' "${required[@]}" && needed=${needed%, }
 

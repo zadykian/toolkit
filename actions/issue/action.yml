@@ -7,8 +7,6 @@ branding:
   icon: alert-circle
   color: blue
 
-# A job of the issues event runs it, of the types opened and edited: edited checks the issue again
-# once it changes.
 inputs:
   token:
     description: The token that reads the issue and comments on it.

@@ -1,7 +1,6 @@
 #!/bin/bash
 # Warns where the commits, the size, the stack or the title of pull request $PR of $GH_REPO break
-# the rules of the pull-requests skill. EXCLUDE holds the input that action.yml describes.
-# actions/lib/commits.sh lists the commits, and reads the form of a header.
+# the rules of the pull-requests skill.
 
 set -euo pipefail
 # A $(...) fails as its command fails. A length counts characters, not bytes.
@@ -17,9 +16,6 @@ export LC_ALL=C.UTF-8
 report_start pull-requests
 skill=$(file_url skills/pull-requests/SKILL.md)
 stack=$skill#3-stack-mechanics-git--238
-# The skill fixes the caps, which actions/lib/commits.sh holds with the types of a header: the
-# changed lines past which a pull request takes a finding, and the most pull requests of a stack,
-# at $skill#hard-rules.
 pull_read
 
 rule merge 'A merge commit' "$stack" "Rebase the branch onto \
@@ -84,7 +80,7 @@ fi
 # long-lived branch, which heads no pull request, or on an integration branch, whose own pull
 # request is into the default branch. Or it rests on a chain of sub-issues' pull requests yet to
 # land on such a branch, each on the head branch of the one below it. The walk down the chain
-# counts each one's stack, and stops at 50 steps, should two pull requests rest on each other.
+# stops at 50 steps, should two pull requests rest on each other.
 open=$((linked > 0 ? linked : 1)) on=$trunk steps=0 based=false
 while [ "$on" != "$default" ] && [ "$steps" -lt 50 ]; do
     steps=$((steps + 1))
@@ -104,8 +100,6 @@ yet to land on \`$default\`."
     fi
     open=$((open + (size > 0 ? size : 1))) on=$rests
 done
-# The stack holds as many pull requests as GitHub links in it, and the chain below it as many more.
-# A chain of bases that nothing links counts on such a branch alone.
 if $based || [ "$open" -le "$max_stack_prs" ]; then
     :
 elif [ "$open" = "$linked" ]; then

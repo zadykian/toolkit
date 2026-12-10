@@ -7,8 +7,6 @@ branding:
   icon: alert-triangle
   color: yellow
 
-# A job of the pull_request event runs it, of the types opened, edited, reopened and synchronize.
-# check.sh reads the pull request through gh api alone, and checks out nothing.
 inputs:
   token:
     description: The token that reads the pull request and keeps its comment.
@@ -29,6 +27,8 @@ inputs:
       **/packages.lock.json
       **/vendor/**
 
+# It reads the pull request through GitHub's API alone, and checks out nothing, so that it runs
+# none of the pull request's code.
 runs:
   using: composite
   steps:
