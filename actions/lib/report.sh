@@ -58,8 +58,8 @@
 #   # shellcheck source=actions/lib/report.sh
 #   . "$GITHUB_ACTION_PATH/../lib/report.sh"
 #   report_start pr-description
-#   skill=$(file_url skills/atomic-commits/SKILL.md)
-#   rule empty 'The description is empty' "$skill#6-stack-mechanics-git--238" \
+#   skill=$(file_url skills/pull-requests/SKILL.md)
+#   rule empty 'The description is empty' "$skill#4-description" \
 #       "Describe the change under \`## Problem\` and \`## Changes\`."
 #   body=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .body)
 #   [ -n "${body//[[:space:]]/}" ] || finding empty "The description of #$PR is empty."

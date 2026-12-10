@@ -42,8 +42,8 @@ The list below holds in every repository, and so do its well-known names. A repo
 term or name of its own, and allows no term of the list.
 
 A name that you cannot rename and the list does not know, such as a package's, warns on its pull
-request. Its author accepts the finding with an `Accepts` footer of the description, as section 6
-of the atomic-commits skill says. The rule is the first term of the term's group in
+request. Its author accepts the finding with an `Accepts` footer of the description, as section 3
+of the pull-requests skill says. The rule is the first term of the term's group in
 [terms.json](terms.json), as `util`, and the report gives it in the rule's section. So
 `Accepts: banned-terms util packages.txt: Debian's xz-utils package` accepts a `utils` in
 `packages.txt`. The check reads no `Accepts` line of the description as text.

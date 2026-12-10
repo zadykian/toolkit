@@ -66,7 +66,7 @@ report_accept() {
 report_accepts() {
     local message
     rule accepts 'An Accepts line accepts nothing' \
-        "$(file_url skills/atomic-commits/SKILL.md)#6-stack-mechanics-git--238" \
+        "$(file_url skills/pull-requests/SKILL.md)#3-stack-mechanics-git--238" \
         "Write \`Accepts: NAME RULE [GLOB]: REASON\`, with a rule of the check and a reason, or drop
 the line where no finding matches it."
     for message; do finding accepts "$message"; done

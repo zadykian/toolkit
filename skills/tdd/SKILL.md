@@ -71,7 +71,7 @@ show. The skill is a reference to consult, not a session to run.
   plan for later tests, and add no speculative feature.
 - **One slice at a time.** One seam, one test and one minimal implementation per cycle.
 - **Commit at green.** A commit holds a test with the code that makes it pass, and no commit holds
-  a failing test. `atomic-commits` sets how commits are cut.
+  a failing test. `commits` sets how commits are cut.
 - **Refactor on green, in a commit of its own.** A refactor that eases the next test lands first,
   before that test. A cleanup of the code just made green lands after it. Each is a commit of its
   own, with the tests passing before and after, and with no change to behaviour.

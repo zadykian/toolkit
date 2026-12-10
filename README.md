@@ -10,7 +10,8 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 
 | Bundle | Skill           | Run as                               | What it does                          |
 | ------ | --------------- | ------------------------------------ | ------------------------------------- |
-| flow   | atomic-commits  | by Claude as it commits              | Atomic commits, a PR for each purpose |
+| flow   | commits         | by Claude as it commits              | Atomic Conventional Commits           |
+| flow   | pull-requests   | by Claude as it opens a PR           | A PR for each purpose, and stacks     |
 | flow   | issue           | `/flow:issue [topic]`                | Plans a change, then files the issue  |
 | flow   | ci              | by Claude as it edits a workflow     | Short and long jobs, stacks in turn   |
 | flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases |
@@ -31,6 +32,7 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 | design | grill-with-docs | `/design:grill-with-docs`, by hand   | Grills, and keeps glossary and ADRs   |
 | design | domain-modeling | by Claude as it names terms          | Sharpens terms, glossary and ADRs     |
 | design | codebase-design | by Claude as it designs a module     | Deep-module terms, and seam rules     |
+| design | show-me         | `/design:show-me`, by hand           | Shows a topic in small views          |
 | design | tdd             | by Claude, test-first                | Red-green slices at agreed seams      |
 | design | improve-codebase-architecture | `/design:improve-codebase-architecture`, by hand | Scans for deepening, then grills |
 
@@ -91,12 +93,13 @@ copies no hooks: the lint bundle's come with the plugin alone.
 
 ## The actions
 
-| Action                                   | Skill          | What it does                                       |
-| ---------------------------------------- | -------------- | -------------------------------------------------- |
-| [atomic-commits](actions/atomic-commits) | atomic-commits | Warns on a PR's commits, size, stack or title      |
-| [pr-description](actions/pr-description) | atomic-commits | Warns on a description off title, Problem, Changes |
-| [issue](actions/issue)                   | issue          | Warns on an issue's title or body off its form     |
-| [banned-terms](actions/banned-terms)     | banned-terms   | Warns on vague names and fillers that a PR adds    |
+| Action                                   | Skill         | What it does                                       |
+| ---------------------------------------- | ------------- | -------------------------------------------------- |
+| [commits](actions/commits)               | commits       | Warns on a PR's commit headers, bodies and sizes   |
+| [pull-requests](actions/pull-requests)   | pull-requests | Warns on a PR's merges, size, stack or title       |
+| [pr-description](actions/pr-description) | pull-requests | Warns on a description off title, Problem, Changes |
+| [issue](actions/issue)                   | issue         | Warns on an issue's title or body off its form     |
+| [banned-terms](actions/banned-terms)     | banned-terms  | Warns on vague names and fillers that a PR adds    |
 
 The checks warn and never block. Each annotates its run, writes a job summary and keeps one
 comment of its own up to date, and its job passes. A check reads the pull request or the issue
@@ -127,7 +130,8 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: zadykian/toolkit/actions/atomic-commits@SHA # vX.Y.Z
+      - uses: zadykian/toolkit/actions/commits@SHA # vX.Y.Z
+      - uses: zadykian/toolkit/actions/pull-requests@SHA # vX.Y.Z
       - uses: zadykian/toolkit/actions/pr-description@SHA # vX.Y.Z
       - uses: zadykian/toolkit/actions/banned-terms@SHA # vX.Y.Z
 ```
@@ -146,11 +150,11 @@ Each action's README says what it checks, and its inputs.
 
 ## The templates
 
-| Template                                                                   | Skill          | Path in a repository                |
-| -------------------------------------------------------------------------- | -------------- | ----------------------------------- |
-| [pull_request_template.md](skills/atomic-commits/pull_request_template.md) | atomic-commits | `.github/pull_request_template.md`  |
-| [change.yml](skills/issue/change.yml)                                      | issue          | `.github/ISSUE_TEMPLATE/change.yml` |
-| [config.yml](skills/issue/config.yml)                                      | issue          | `.github/ISSUE_TEMPLATE/config.yml` |
+| Template                                                                  | Skill         | Path in a repository                |
+| ------------------------------------------------------------------------- | ------------- | ----------------------------------- |
+| [pull_request_template.md](skills/pull-requests/pull_request_template.md) | pull-requests | `.github/pull_request_template.md`  |
+| [change.yml](skills/issue/change.yml)                                     | issue         | `.github/ISSUE_TEMPLATE/change.yml` |
+| [config.yml](skills/issue/config.yml)                                     | issue         | `.github/ISSUE_TEMPLATE/config.yml` |
 
 A skill writes a text in its template's form. `tools/pin` writes each template of the release a
 repository pins to its path, as [Pin a release](#pin-a-release) says. There GitHub offers it to
@@ -227,5 +231,6 @@ done
 ## License
 
 [MIT](LICENSE). The design bundle's skills are a one-time fork of the MIT-licensed
-[mattpocock/skills](https://github.com/mattpocock/skills) at commit 4ae2317. Each of them carries a
-copy of its licence.
+[mattpocock/skills](https://github.com/mattpocock/skills) at commit 4ae2317, bar `show-me`. That one
+is a one-time fork of the MIT-licensed [humanlayer/skills](https://github.com/humanlayer/skills) at
+commit 4d69d20. Each of them carries a copy of its licence.

@@ -79,7 +79,7 @@ The checks run again. Wait for them, `gh pr checks N --watch`, before the merge.
 
 ## An integration branch
 
-An umbrella's sub-issues land on its integration branch, where `atomic-commits` has each merged.
+An umbrella's sub-issues land on its integration branch, where `pull-requests` has each merged.
 The branch's own pull request then lands it on main, as one pull request alone does, bar two
 steps:
 

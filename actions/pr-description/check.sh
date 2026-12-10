@@ -1,7 +1,7 @@
 #!/bin/bash
 # Warns where the description of pull request $PR of $GH_REPO strays from the form that
-# atomic-commits §6 sets. It reads the pull request with $GH_TOKEN, lib/markdown.sh its
-# description, and lib/report.sh reports the findings.
+# the pull-requests skill sets, in its description section. It reads the pull request with
+# $GH_TOKEN, lib/markdown.sh its description, and lib/report.sh reports the findings.
 
 set -euo pipefail
 
@@ -11,16 +11,16 @@ set -euo pipefail
 . "$GITHUB_ACTION_PATH/../lib/markdown.sh"
 report_start pr-description
 
-skill=$(file_url skills/atomic-commits/SKILL.md)
-url=$skill#6-stack-mechanics-git--238
-# The form of a description, as section 6 shows it, in the parts that the fixes quote.
+skill=$(file_url skills/pull-requests/SKILL.md)
+url=$skill#4-description
+# The form of a description, as section 4 shows it, in the parts that the fixes quote.
 title_md='# {NAME}'
 problem_md='## Problem
 
 What is wrong or missing today, and why it matters: one to three sentences. Closes #12.'
 changes_md='## Changes
 
-- One bullet per high-level change, said by behavior, not by file.'
+- One bullet per high-level change, said by behavior, not by file. Views may follow.'
 footer_md='BREAKING CHANGE: what changed, and what callers must do.'
 
 # template prints the parts $1, $2... of the form as a Markdown code block.
@@ -36,8 +36,8 @@ words() {
     { LC_ALL=C grep -o '[^[:space:]]*[^[:space:][:punct:]][^[:space:]]*' <<<"$1" || true; } | wc -l
 }
 
-rule empty 'The description is empty' "$url" "Describe the pull request in the form that section \
-6 sets, and end it in the footer where the title has \`!\`.
+rule empty 'The description is empty' "$url" "Describe the pull request in the form that section 4 \
+sets, and end it in the footer where the title has \`!\`.
 
 $(template "$title_md" "$problem_md" "$changes_md" "$footer_md")"
 

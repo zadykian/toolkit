@@ -5,8 +5,10 @@
 # follows it. Backticks quote the skills' Markdown here, never a command.
 # shellcheck disable=SC2016
 
-check_ac=actions/atomic-commits/check.sh check_pd=actions/pr-description/check.sh
-skill_ac=skills/atomic-commits/SKILL.md template_ac=skills/atomic-commits/pull_request_template.md
+check_cm=actions/commits/check.sh lib_cm=actions/lib/commits.sh
+check_pd=actions/pr-description/check.sh
+skill_cm=skills/commits/SKILL.md skill_pr=skills/pull-requests/SKILL.md
+template_pr=skills/pull-requests/pull_request_template.md
 check_is=actions/issue/check.sh skill_is=skills/issue/SKILL.md form_is=skills/issue/change.yml
 
 # values prints each match of the regex $2 in the file $1: a line of FILE:LINE, a tab, and the
@@ -93,88 +95,91 @@ links() {
 }
 
 setup holds-the-cap-of-a-commit
-agree "$(values "$check_ac" '^max_commit_lines=([0-9]+)')" \
-    "$(values "$skill_ac" 'A commit over ([0-9]+) counted lines')"
+agree "$(values "$lib_cm" '^max_commit_lines=([0-9]+)')" \
+    "$(values "$skill_cm" 'A commit over ([0-9]+) counted lines')"
 
 setup holds-the-word-of-a-mechanical-commit
-word=$(values "$skill_ac" 'their body says `([a-z]+)`')
-agree "$(values "$check_ac" '\[\[ \$\{body,,\} == \*([a-z]+)\* \]\]')" "$word"
-agree "$(values "$check_ac" 'its body says so: \\`([a-z]+)\\`')" "$word"
-agree "$(values "$check_ac" 'its body does not say \\`([a-z]+)\\`')" "$word"
+word=$(values "$skill_cm" 'body says `([a-z]+)`')
+agree "$(values "$lib_cm" '\[\[ \$\{2,,\} == \*([a-z]+)\* \]\]')" "$word"
+agree "$(values "$check_cm" 'its body says so: \\`([a-z]+)\\`')" "$word"
+agree "$(values "$check_cm" 'its body does not say \\`([a-z]+)\\`')" "$word"
+agree "$(values "$skill_pr" 'body says `([a-z]+)`')" "$word"
 
 setup holds-the-cap-of-a-pull-request
-agree "$(values "$check_ac" ' max_pr_lines=([0-9]+) ')" \
-    "$(values "$skill_ac" ' a PR over ([0-9]+) two purposes')"
+agree "$(values "$lib_cm" ' max_pr_lines=([0-9]+) ')" \
+    "$(values "$skill_pr" 'A PR over ([0-9]+) counted lines')"
 
 setup holds-the-cap-of-a-stack
-agree "$(values "$check_ac" ' max_stack_prs=([0-9]+)$')" \
-    "$(values "$skill_ac" 'No stack exceeds ([0-9]+) PRs')"
+agree "$(values "$lib_cm" ' max_stack_prs=([0-9]+)$')" \
+    "$(values "$skill_pr" 'No stack exceeds ([0-9]+) PRs')"
 
 setup holds-the-types-of-a-header
-types=$(values "$check_ac" '([a-z]+)' "^types='")
-agree "$types" "$(values "$skill_ac" '`([a-z]+)`' '^- `type`, lowercase\. ' '^- ')"
-agree "$types" "$(values "$skill_ac" '([a-z]+)' "^types='")"
+types=$(values "$lib_cm" '([a-z]+)' "^types='")
+agree "$types" "$(values "$skill_cm" '`([a-z]+)`' '^- `type`, lowercase\. ' '^- ')"
+agree "$types" "$(values "$skill_cm" '([a-z]+)' "^types='")"
 
 setup holds-the-form-of-a-header
-agree "$(values "$check_ac" '^header_form="\^\(\$\{types// /\|\}\)(.*)"$')" \
-    "$(values "$skill_ac" 'grep -vE "\^\(\$types\)(.*)"$')"
+agree "$(values "$lib_cm" '^header_form="\^\(\$\{types// /\|\}\)(.*)"$')" \
+    "$(values "$skill_cm" 'grep -vE "\^\(\$types\)(.*)"$')"
 
 setup holds-the-cap-of-a-header
-cap=$(values "$skill_ac" '^\*\*Header\*\* \(required, ≤ ([0-9]+) characters in total\)')
-agree "$(values "$check_ac" '-le ([0-9]+) \] \|\| finding "\$\{3:-header-length\}"')" "$cap"
-agree "$(values "$check_ac" "^rule header-length 'The header is over ([0-9]+) characters'")" "$cap"
-agree "$(values "$check_ac" 'Shorten the header to ([0-9]+) characters')" "$cap"
+cap=$(values "$skill_cm" '^\*\*Header\*\* \(required, ≤ ([0-9]+) characters in total\)')
+agree "$(values "$lib_cm" '-le ([0-9]+) \] \|\| finding "\$\{3:-header-length\}"')" "$cap"
+agree "$(values "$check_cm" "^rule header-length 'The header is over ([0-9]+) characters'")" "$cap"
+agree "$(values "$check_cm" 'Shorten the header to ([0-9]+) characters')" "$cap"
 
 setup holds-the-width-of-a-body
-width=$(values "$skill_ac" 'Wrap at ([0-9]+)[^0-9]')
-agree "$(values "$check_ac" '-le ([0-9]+) \] \|\| .* finding body-width')" "$width"
-agree "$(values "$check_ac" "^rule body-width 'A line of the body is over ([0-9]+) characters'")" \
+width=$(values "$skill_cm" 'Wrap at ([0-9]+)[^0-9]')
+agree "$(values "$check_cm" '-le ([0-9]+) \] \|\| .* finding body-width')" "$width"
+agree "$(values "$check_cm" "^rule body-width 'A line of the body is over ([0-9]+) characters'")" \
     "$width"
-agree "$(values "$check_ac" 'Wrap the body at ([0-9]+) ')" "$width"
+agree "$(values "$check_cm" 'Wrap the body at ([0-9]+) ')" "$width"
 
 setup holds-the-prefixes-of-a-temporary-commit
-prefixes=$(values "$skill_ac" '`([a-z]+)!`' '^A commit whose header starts ')
-agree "$(values "$check_ac" '([a-z]+)[|)]' "^temporary='\^\(\(")" "$prefixes"
-agree "$(values "$check_ac" '`([a-z]+)!' '^belongs to\. A ')" "$prefixes"
+prefixes=$(values "$skill_cm" '`([a-z]+)!`' '^A commit whose header starts ')
+agree "$(values "$lib_cm" '([a-z]+)[|)]' "^temporary='\^\(\(")" "$prefixes"
+agree "$(values "$check_cm" '`([a-z]+)!' '^belongs to\. A ')" "$prefixes"
 
 setup leaves-out-the-paths-that-its-skill-does
-agree "$(values actions/atomic-commits/action.yml '^ +(.+)$' '^    default: \|$' '^$')" \
-    "$(values "$skill_ac" "':\(exclude,glob\)([^']+)'")"
+agree "$(values actions/commits/action.yml '^ +(.+)$' '^    default: \|$' '^$')" \
+    "$(values "$skill_cm" "':\(exclude,glob\)([^']+)'")"
+agree "$(values actions/pull-requests/action.yml '^ +(.+)$' '^    default: \|$' '^$')" \
+    "$(values "$skill_cm" "':\(exclude,glob\)([^']+)'")"
 
 setup holds-the-cap-of-a-description
 agree "$(values "$check_pd" '^max=([0-9]+)$')" \
-    "$(values "$skill_ac" ' ([0-9]+) words at most, not counting code blocks')"
+    "$(values "$skill_pr" ' ([0-9]+) words at most, not counting code blocks')"
 
 setup holds-the-sections-of-a-description
-sections=$(values "$skill_ac" '^- `## ([[:alpha:]]+)`')
+sections=$(values "$skill_pr" '^- `## ([[:alpha:]]+)`')
 agree "$(values "$check_pd" '([[:alpha:]]+)[ )]' '^names=\(')" "$sections"
 agree "$(values "$check_pd" '=\$\(first 2 ([[:alpha:]]+)\)')" "$sections"
 
 # The check's form of a description runs from title_md to footer_md, each part quoted.
 setup quotes-the-form-of-a-description
 agree "$(values "$check_pd" "^([a-z]+_md=')?(.*[^'])'?\$" "^title_md='" '^# ')" \
-    "$(values "$skill_ac" '^(.+)$' '^```markdown$' '^```$')"
+    "$(values "$skill_pr" '^(.+)$' '^```markdown$' '^```$')"
 
 # The template's first line is the form's one heading at level 1, the title's.
 setup heads-the-template-of-a-description-by-its-title
-agree "$(values "$template_ac" '^(.+)$' '^')" \
-    "$(values "$skill_ac" '^(# .+)$' '^```markdown$' '^```$')"
+agree "$(values "$template_pr" '^(.+)$' '^')" \
+    "$(values "$skill_pr" '^(# .+)$' '^```markdown$' '^```$')"
 
 setup heads-the-template-of-a-description-by-its-sections
-agree "$(values "$template_ac" '^## ([[:alpha:]]+)$')" "$sections"
+agree "$(values "$template_pr" '^## ([[:alpha:]]+)$')" "$sections"
 
 # The template's comments are the form's lines, in order. A bullet's drops its -, and the footer's
 # opens with when it goes in.
 setup guides-the-template-of-a-description-by-its-form
-agree "$(values "$template_ac" '^<!-- (Where the title has !, end with: )?(.+) -->$')" \
-    "$(values "$skill_ac" '^(- )?([^#].*)$' '^```markdown$' '^```$')"
+agree "$(values "$template_pr" '^<!-- (Where the title has !, end with: )?(.+) -->$')" \
+    "$(values "$skill_pr" '^(- )?([^#].*)$' '^```markdown$' '^```$')"
 
 # Each template beside its skill, and the toolkit's own copy of it in .github/.
 setup copies-each-template-into-github
 while read -r source copy; do
     cmp -s "$ROOT/$source" "$ROOT/$copy" || fail "$copy is not a copy of $source"
 done <<'EOF'
-skills/atomic-commits/pull_request_template.md .github/pull_request_template.md
+skills/pull-requests/pull_request_template.md .github/pull_request_template.md
 skills/issue/change.yml .github/ISSUE_TEMPLATE/change.yml
 skills/issue/config.yml .github/ISSUE_TEMPLATE/config.yml
 EOF
@@ -183,7 +188,7 @@ EOF
 setup holds-the-line-that-may-follow-a-footer
 agree "$(values actions/lib/markdown.sh " by='\^(\(.+ \)\?[^']*[^' ]) '\$" |
     sed -E 's/\t\((.+) \)\?(.+)$/\t\2 or \1 \2/')" \
-    "$(values "$skill_ac" 'that starts (`[^`]+` or `[^`]+`)' | tr -d '`')"
+    "$(values "$skill_pr" 'that starts (`[^`]+` or `[^`]+`)' | tr -d '`')"
 
 # The form's labels in its order, and those that its validations require, each at the line of its
 # `required: true`.
@@ -200,11 +205,11 @@ agree "$(values "$check_is" ' max_body=([0-9]+)$')" \
 # An issue's title is a header, as a commit's.
 setup holds-the-header-of-an-issue
 agree "$(values "$check_is" '([a-z]+)' "^types='")" \
-    "$(values "$skill_ac" '`([a-z]+)`' '^- `type`, lowercase\. ' '^- ')"
+    "$(values "$skill_cm" '`([a-z]+)`' '^- `type`, lowercase\. ' '^- ')"
 agree "$(values "$check_is" '^header_form="\^\(\$\{types// /\|\}\)(.*)"$')" \
-    "$(values "$skill_ac" 'grep -vE "\^\(\$types\)(.*)"$')"
+    "$(values "$skill_cm" 'grep -vE "\^\(\$types\)(.*)"$')"
 agree "$(values "$check_is" '^max_title=([0-9]+)')" \
-    "$(values "$skill_ac" '^\*\*Header\*\* \(required, ≤ ([0-9]+) characters in total\)')"
+    "$(values "$skill_cm" '^\*\*Header\*\* \(required, ≤ ([0-9]+) characters in total\)')"
 
 setup quotes-the-form-of-an-issue
 agree "$(values "$check_is" "^(form_md=')?(.*[^'])'?\$" "^form_md='" '^skeleton=')" \
@@ -227,4 +232,4 @@ for script in "$ROOT"/actions/*/check.sh; do links "${script#"$ROOT"/}"; done
 # The footer's token, as the skill names it in `TOKEN: ACTION RULE` and accept.sh reads it.
 setup holds-the-token-of-an-accepting-footer
 agree "$(values actions/lib/accept.sh "== '([A-Za-z]+):'\\*")" \
-    "$(values "$skill_ac" '`([A-Za-z]+): ACTION RULE')"
+    "$(values "$skill_pr" '`([A-Za-z]+): ACTION RULE')"

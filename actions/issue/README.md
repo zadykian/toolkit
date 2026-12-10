@@ -7,7 +7,7 @@ issue up to date, and its job passes, findings or not.
 
 ## The format
 
-The title is a header, as [atomic-commits][header] sets a commit's: `type(scope)!: description`,
+The title is a header, as [commits][header] sets a commit's: `type(scope)!: description`,
 72 characters at most. The body holds the form's fields, in its order, each as GitHub renders it:
 `### LABEL`, then its text.
 
@@ -82,4 +82,4 @@ reads the issue through GitHub's API alone, so the job checks out nothing.
 
 [section]: ../../skills/issue/SKILL.md#3-write-it
 [form]: ../../skills/issue/change.yml
-[header]: ../../skills/atomic-commits/SKILL.md#3-commit-messages-conventional-commits-100
+[header]: ../../skills/commits/SKILL.md#2-commit-messages-conventional-commits-100

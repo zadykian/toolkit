@@ -45,8 +45,8 @@ EOF
 
 # templates gives toolkit the templates, each of a text of its own, in a commit tagged $1.
 templates() {
-    mkdir -p "$FAKE/toolkit/skills/atomic-commits" "$FAKE/toolkit/skills/issue"
-    echo '## Problem' >"$FAKE/toolkit/skills/atomic-commits/pull_request_template.md"
+    mkdir -p "$FAKE/toolkit/skills/pull-requests" "$FAKE/toolkit/skills/issue"
+    echo '## Problem' >"$FAKE/toolkit/skills/pull-requests/pull_request_template.md"
     echo 'name: Change' >"$FAKE/toolkit/skills/issue/change.yml"
     echo 'blank_issues_enabled: false' >"$FAKE/toolkit/skills/issue/config.yml"
     git -C "$FAKE/toolkit" add skills
@@ -60,7 +60,7 @@ copied() {
     while read -r source path; do
         cmp -s "$FAKE/toolkit/$source" "$FAKE/app/$path" || fail "$path is not toolkit's $source"
     done <<'EOF'
-skills/atomic-commits/pull_request_template.md .github/pull_request_template.md
+skills/pull-requests/pull_request_template.md .github/pull_request_template.md
 skills/issue/change.yml .github/ISSUE_TEMPLATE/change.yml
 skills/issue/config.yml .github/ISSUE_TEMPLATE/config.yml
 EOF
@@ -206,7 +206,7 @@ start
 templates v1.3.0
 pin --version v1.3.0
 exits 0
-prints '.github/pull_request_template.md:1: v1.3.0:skills/atomic-commits/pull_request_template.md'
+prints '.github/pull_request_template.md:1: v1.3.0:skills/pull-requests/pull_request_template.md'
 prints '.github/ISSUE_TEMPLATE/change.yml:1: v1.3.0:skills/issue/change.yml'
 prints '.github/ISSUE_TEMPLATE/config.yml:1: v1.3.0:skills/issue/config.yml'
 copied
@@ -234,7 +234,7 @@ templates v1.3.0
 echo '## Mine' >"$FAKE/app/.github/pull_request_template.md"
 pin --version v1.3.0
 exits 0
-prints '.github/pull_request_template.md:1: v1.3.0:skills/atomic-commits/pull_request_template.md'
+prints '.github/pull_request_template.md:1: v1.3.0:skills/pull-requests/pull_request_template.md'
 changes .github/pull_request_template.md <<'EOF'
 1c1
 < ## Mine

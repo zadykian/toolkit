@@ -1,9 +1,9 @@
 # pr-description
 
 Warns on a pull request whose description strays from the compact form that
-[atomic-commits §6][section] sets: its title, the problem it solves, then its high-level changes.
-It never blocks the merge: it annotates the pull request, writes a job summary, keeps one comment
-of its own up to date, and its job passes, findings or not.
+[the pull-requests skill][section] sets: its title, the problem it solves, then its high-level
+changes. It never blocks the merge: it annotates the pull request, writes a job summary, keeps one
+comment of its own up to date, and its job passes, findings or not.
 
 ## The format
 
@@ -16,18 +16,19 @@ What is wrong or missing today, and why it matters: one to three sentences. Clos
 
 ## Changes
 
-- One bullet per high-level change, said by behavior, not by file.
+- One bullet per high-level change, said by behavior, not by file. Views may follow.
 
 BREAKING CHANGE: what changed, and what callers must do.
 ```
 
 `{NAME}` is the pull request's title, word for word. The `BREAKING CHANGE:` footer goes where
-the title has `!`. An attribution line, such as `🤖 Generated with [Claude Code](...)`, and
+the title has `!`. A view is a fenced code block, such as a `diff` of a file tree, and its lines
+count no word. An attribution line, such as `🤖 Generated with [Claude Code](...)`, and
 paragraphs of a link alone after it, such as a session's, may end the description.
 
 ## Rules
 
-Each rule links to [section 6][section]. Its finding quotes the heading or the text at fault, and
+Each rule links to [section 4][section]. Its finding quotes the heading or the text at fault, and
 its fix shows the form. A heading may be an ATX one, as `# Title`, or a setext one, a line
 underlined with `===` or `---`. A heading in a fenced code block or an HTML comment is none. An
 HTML comment or a code block is no prose: a template's comments, left alone, are no description.
@@ -49,7 +50,7 @@ A word is a run of characters between spaces, other than punctuation alone, such
 
 A footer of the description, `Accepts: pr-description RULE [GLOB]: REASON`, accepts the
 findings of RULE, a key such as `length`. The report lists each with the reason, and it
-warns no more. See [the skill](../../skills/atomic-commits/SKILL.md#6-stack-mechanics-git--238).
+warns no more. See [the skill](../../skills/pull-requests/SKILL.md#3-stack-mechanics-git--238).
 
 ## Inputs
 
@@ -87,4 +88,4 @@ action comment, and `checks: read` lets it leave out the warnings that another r
 shows. It reads the pull request through GitHub's API alone, so the job checks out
 nothing.
 
-[section]: ../../skills/atomic-commits/SKILL.md#6-stack-mechanics-git--238
+[section]: ../../skills/pull-requests/SKILL.md#4-description

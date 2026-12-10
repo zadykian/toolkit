@@ -168,7 +168,7 @@ templates() {
         git -C "$root" cat-file blob "$sha:$source" >"$tmp/out" 2>/dev/null || continue
         stage "$path" "$path:1: $version:$source"
     done <<'EOF'
-skills/atomic-commits/pull_request_template.md .github/pull_request_template.md
+skills/pull-requests/pull_request_template.md .github/pull_request_template.md
 skills/issue/change.yml .github/ISSUE_TEMPLATE/change.yml
 skills/issue/config.yml .github/ISSUE_TEMPLATE/config.yml
 EOF

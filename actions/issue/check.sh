@@ -16,7 +16,7 @@ report_start issue
 skill=$(file_url skills/issue/SKILL.md)
 url=$skill#3-write-it
 # The skill fixes these, and no input changes them: the labels of the issue form's fields, in its
-# order, and those it requires; the types and the form of a header, as atomic-commits sets a
+# order, and those it requires; the types and the form of a header, as the commits skill sets a
 # commit's; and the most characters of a title and of a body.
 labels=('Summary' 'Today' 'Proposal' 'Pull requests' 'Waits' 'Open decisions')
 required=('Summary' 'Today' 'Proposal')
@@ -49,7 +49,7 @@ body=$(jq -r '.body // ""' <<<"$issue")
 body=${body//$'\r'/}
 
 rule title "The title is not a Conventional Commits header of $max_title characters at most" \
-    "$url" "Retitle the issue as atomic-commits sets a commit's header, in $max_title characters \
+    "$url" "Retitle the issue as the commits skill sets a commit's header, in $max_title characters \
 at most: \`type(scope)!: description\`, its type one of \`$types\` and its scope lowercase. \
 \`gh issue edit $ISSUE --title '<type>(<scope>): <description>'\` does it."
 [[ $title =~ $header_form ]] ||

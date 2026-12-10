@@ -1,7 +1,7 @@
 name: PR description
 description: >-
-  Warns on a pull request whose description strays from the form of atomic-commits §6: the problem
-  it solves, then its high-level changes. It never blocks the merge.
+  Warns on a pull request whose description strays from the form of the pull-requests
+  skill: the problem it solves, then its high-level changes. It never blocks the merge.
 author: zadykian
 branding:
   icon: file-text
