@@ -1,24 +1,14 @@
 #!/bin/sh
-# Installs each bundle of the marketplace zadykian that the scope lacks:
+# Installs each bundle of the marketplace zadykian that the scope lacks. Piped to sh, it needs no
+# clone of the toolkit:
 #
 #   tools/install [--scope user|project]
-#
-# At user scope, the default, the bundles load in each repository of the user's. At project scope,
-# they load in the repository of the current directory, whose .claude/settings.json then enables
-# them; claude writes that file anew, its keys in an order of its own. A bundle installed at the
-# scope stays as it is: at project scope, one installed for this directory.
-#
-# The bundles are those that the marketplace lists now. Where Claude Code has the marketplace, it
-# updates it first. Where it lacks it, it adds it for the user, at the last release: the highest
-# tag vX.Y.Z of the toolkit's repository. A failed install leaves the other bundles to go on, and
-# exits 1 once they are done. Each bundle it installs goes to stdout, a line each, and where it
-# installs none, a note says so. It needs claude, or the one CLAUDE names, jq and git.
-#
-# Piped to sh, it needs no clone of the toolkit:
-#
 #   curl -fsSL https://raw.githubusercontent.com/zadykian/toolkit/main/tools/install | sh
-#   curl -fsSL https://raw.githubusercontent.com/zadykian/toolkit/main/tools/install |
-#       sh -s -- --scope project
+#
+# User scope loads the bundles in each of your repositories, and project scope in the current
+# directory's. There claude rewrites .claude/settings.json to enable them, its keys in an order of
+# its own. It updates the marketplace first, or adds it for the user at the last release. It needs
+# claude, or the one CLAUDE names, jq and git.
 
 set -eu
 
@@ -27,14 +17,12 @@ name=zadykian
 repo=zadykian/toolkit
 semver='v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 
-# die prints a message of the script's and exits with status 1.
 die() {
     printf 'tools/install: %s\n' "$*" >&2
     exit 1
 }
 
-# place prints the directory of Claude Code's copy of the marketplace, or nothing where it lacks
-# the marketplace.
+# place prints the directory of Claude Code's copy of the marketplace, or nothing where it lacks it.
 place() {
     list=$("$claude" plugin marketplace list --json) || die "claude plugin marketplace list failed"
     printf '%s' "$list" | jq -r --arg name "$name" '.[] | select(.name == $name) | .installLocation'
@@ -77,7 +65,6 @@ bundles=$(jq -r '.plugins[].name' "$dir/.claude-plugin/marketplace.json") ||
     die "cannot read the bundles of $dir"
 
 list=$("$claude" plugin list --json) || die "claude plugin list failed"
-# installed lists the plugins installed at the scope: at project scope, for this directory.
 installed=$(printf '%s' "$list" | jq -r --arg scope "$scope" --arg root "$(pwd -P)" \
     '.[] | select(.scope == $scope and ($scope == "user" or .projectPath == $root)) | .id')
 

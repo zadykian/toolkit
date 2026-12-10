@@ -3,24 +3,18 @@
 #
 #   tools/files KIND [FILE...]
 #
-# KIND is md, sh or yaml. Without a FILE, the files are those git lists, new ones included but not
-# those it ignores. With FILEs, they are those of the FILEs of the KIND, so that any list of files
-# will do. A shell script is found by its extension or its shebang, as shfmt -f finds it, since the
-# scripts in tools have no extension. The gates split the list at whitespace, so a name that holds
-# any fails here. So does a name git quotes, one that holds a control character, a quote or a
-# backslash. Run it from the repository's root.
+# Without a FILE, it lists each file that git does not ignore. With FILEs, it keeps those of the
+# KIND, so that a gate takes any list. Run it from the repository's root.
 
 set -eu
 
-# die prints a message of the script's and exits with status 1.
 die() {
     printf 'tools/files: %s\n' "$*" >&2
     exit 1
 }
 
-# listed prints the FILEs, or, without one, the files git lists that exist. A name git quotes
-# goes on, quoted, for main to refuse. Where git fails or lists none, it fails, so that no gate
-# passes having checked nothing.
+# listed prints the FILEs, or the files git lists that exist. A name git quotes stays quoted, for
+# main to refuse. It fails where git fails or lists none, so that no gate passes on nothing.
 listed() {
     if [ $# -gt 0 ]; then
         for file; do
@@ -58,12 +52,13 @@ main() {
     # Not in a pipeline, so that a missing FILE ends the script.
     listed "$@" >"$tmp/listed"
     LC_ALL=C sort -u "$tmp/listed" >"$tmp/files"
+    # The gates split the list at whitespace, and cannot open a name that git quotes.
     ! grep -n '[[:space:]]' "$tmp/files" >&2 || die "the names above hold whitespace"
     ! grep -n '^"' "$tmp/files" >&2 || die "git quotes the names above: rename them"
     if [ -n "$pattern" ]; then
         grep -E "$pattern" "$tmp/files" || true
     elif [ -s "$tmp/files" ]; then
-        # shfmt -f takes the files as arguments, which tr separates with NULs for xargs -0.
+        # shfmt -f finds a script by its shebang too, as those in tools/ have no extension.
         tr '\n' '\0' <"$tmp/files" | xargs -0 "$(dirname -- "$0")/run" shfmt -f
     fi
 }

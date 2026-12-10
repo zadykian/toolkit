@@ -1,54 +1,37 @@
 #!/bin/sh
-# Pins a repository's actions, marketplace and templates to one release of the toolkit:
+# Pins a repository's actions, marketplace and templates to one release of the toolkit. Piped to
+# sh, it needs no clone of the toolkit:
 #
 #   tools/pin [--version vX.Y.Z] [--pr] DIR
-#
-# The tag vX.Y.Z of this script's repository names the commit, SHA. Without --version, it pins
-# the last release, the highest tag of the form vX.Y.Z. In DIR's workflows, each step
-# of an action of the toolkit, or of zadykian/actions before it, becomes
-# `zadykian/toolkit/actions/NAME@SHA # vX.Y.Z`. A step of an action that SHA lacks, one the
-# release removed, fails a check: pinned, it would fail to run. DIR's .claude/settings.json gives
-# the tag as the ref of the marketplace of zadykian/toolkit, or of zadykian/skills before it.
-# Dependabot cannot edit settings.json, so this moves both pins at once.
-#
-# DIR gets each template that SHA holds, at the path the table in templates gives it. A file of
-# other text there is overwritten: the release's template is the rule, and no repository changes
-# it. A release without a template, as each before v5.1.0 is, writes none, and DIR's file stays.
-# No note says so, as one would come on each pin to such a release, and call for nothing.
-#
-# Each edit keeps its file's layout, and a second run changes nothing. Where a check fails, it
-# writes nothing. Each line it changes goes to stdout, as PATH:LINE: TEXT, and each template it
-# writes as PATH:1: vX.Y.Z:SOURCE, its source as git show names it. It needs git and jq.
-#
-# With --pr, it pins the main of DIR's origin, and leaves DIR's work tree as it is. In a work tree
-# of its own, it commits each file it changes to the branch chore/pin-vX.Y.Z, pushes the branch to
-# origin, and opens a pull request of it into main with gh. Where nothing changes, it opens none.
-#
-# Piped to sh, it needs no clone of the toolkit:
-#
 #   curl -fsSL https://raw.githubusercontent.com/zadykian/toolkit/main/tools/pin |
 #       sh -s -- [--version vX.Y.Z] [--pr] DIR
 #
-# So run, it clones the tag vX.Y.Z of TOOLKIT_URL, https://github.com/zadykian/toolkit where unset,
-# into a directory it removes, and runs that release's own tools/pin on DIR. A release before the
-# one that added --version takes no options, so a pipe cannot pin it.
+# In DIR's workflows, each step of an action of zadykian/toolkit or zadykian/actions becomes
+# `zadykian/toolkit/actions/NAME@SHA # vX.Y.Z`, SHA the tag's commit. In its .claude/settings.json,
+# the marketplace of zadykian/toolkit or zadykian/skills takes the tag as its ref. Each template of
+# the release overwrites its file in DIR, as the release's template is the rule.
+#
+# Each edit keeps its file's layout, a second run changes nothing, and a failed check writes
+# nothing. With --pr, it pins origin's main on a branch of its own, pushes it and opens a pull
+# request, and leaves DIR's work tree unchanged. It needs git and jq, and gh with --pr.
+#
+# Piped, it clones the release from TOOLKIT_URL and runs that release's own tools/pin. A release
+# that predates --version takes no options, so a pipe cannot pin it.
 
 set -eu
 
 semver='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 settings=.claude/settings.json
-# sources is the jq path of each marketplace's source that names the toolkit's repository.
 sources='.extraKnownMarketplaces[]? | .source? | objects |
     select(.repo == "zadykian/toolkit" or .repo == "zadykian/skills")'
 
-# die prints a message of the script's and exits with status 1.
 die() {
     printf 'tools/pin: %s\n' "$*" >&2
     exit 1
 }
 
 # stage keeps $tmp/out, the new text of the file $1, for main to write, where the two differ. It
-# then reports the line $2, where given, as a change.
+# then records the line $2, where given, as a change.
 stage() {
     ! cmp -s "$tmp/out" "$1" || return 0
     mkdir -p "$tmp/new/${1%/*}"
@@ -57,8 +40,8 @@ stage() {
     [ $# = 1 ] || printf '%s\n' "$2" >>"$tmp/changes"
 }
 
-# workflows pins each step that uses an action of the toolkit, as NAME@REF unquoted, with a comment
-# or none after it. It lists each step in $tmp/steps, as NAME PATH:LINE.
+# workflows pins each step that uses an action of the toolkit as NAME@REF, unquoted. It lists each
+# step in $tmp/steps, as NAME PATH:LINE.
 workflows() {
     for file in .github/workflows/*.yml .github/workflows/*.yaml; do
         [ -f "$file" ] || continue
@@ -82,7 +65,7 @@ workflows() {
     done
 }
 
-# released checks that SHA has the action of each step in $tmp/steps.
+# released fails where SHA lacks the action of a step in $tmp/steps: pinned, the step would fail.
 released() {
     while read -r name at; do
         git -C "$root" cat-file -e "$sha:actions/$name/action.yml" 2>/dev/null ||
@@ -90,10 +73,8 @@ released() {
     done <"$tmp/steps"
 }
 
-# edit prints settings.json with its source pinned, and exits 2 where it cannot find it. The repo
-# is on the one line that names it. The source spans the lines from the last { at or before it to
-# the first } at or after it. Its ref is on one of those lines, or else goes after the repo: on a
-# line of its own where the repo has one.
+# edit prints settings.json with its source pinned. It exits 2 where no one line names the repo, or
+# the source holds more than one ref.
 edit() {
     awk -v version="$version" -v path="$settings" -v changes="$tmp/changes" '
         BEGIN {
@@ -107,7 +88,6 @@ edit() {
             sub(/"[^"]*"$/, "", key)
             text[i] = substr(text[i], 1, RSTART - 1) key v substr(text[i], RSTART + RLENGTH)
         }
-        # report prints the line n of the new text, line, to changes.
         function report(n, line) {
             sub(/^[ \t]+/, "", line)
             print path ":" n ": " line >>changes
@@ -141,8 +121,8 @@ edit() {
         }' "$settings"
 }
 
-# marketplace pins the source of the toolkit's marketplace in settings.json, and checks with jq
-# that the edit changes that source alone. A repository without settings.json gets a note.
+# marketplace pins the source of the toolkit's marketplace in settings.json, and fails where the
+# edit would change more than that source.
 marketplace() {
     if [ ! -f "$settings" ]; then
         printf 'tools/pin: no %s, so the workflows alone are pinned\n' "$settings" >&2
@@ -161,8 +141,8 @@ marketplace() {
     stage "$settings"
 }
 
-# templates stages each template that SHA holds, as git holds it, at its path in DIR. Each line of
-# its table is a template's source in SHA's tree, and its path.
+# templates stages each template that SHA holds at its path in DIR. A release without one, as each
+# before v5.1.0 is, leaves DIR's file with no note, as a note would call for nothing.
 templates() {
     while read -r source path; do
         git -C "$root" cat-file blob "$sha:$source" >"$tmp/out" 2>/dev/null || continue
@@ -174,8 +154,8 @@ skills/issue/config.yml .github/ISSUE_TEMPLATE/config.yml
 EOF
 }
 
-# branch makes the branch $branch of the repository DIR, from its origin's main, in the work tree
-# $tree of its own, and enters it.
+# branch makes the branch $branch from the main of DIR's origin, in a work tree of its own, and
+# enters it.
 branch() {
     command -v gh >/dev/null || die "no gh"
     repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || die "$dir is no git work tree"
@@ -188,7 +168,7 @@ branch() {
 }
 
 # propose commits each file staged to $branch, pushes it to origin, and opens a pull request of it
-# into main. Where no file is staged, it opens none.
+# into main.
 propose() {
     [ -s "$tmp/staged" ] || return 0
     title="chore: pin the toolkit to $version"
@@ -221,13 +201,12 @@ clean() {
     rm -rf "$tmp"
 }
 
-# latest prints the highest tag of the form vX.Y.Z of the tags on stdin, one to a line.
 latest() {
     grep -Ex "v$semver" | sort -V | tail -n 1
 }
 
-# fetch clones the tag $version of the toolkit, the last release where unset, and runs its
-# tools/pin on the directory $dir.
+# fetch runs the tools/pin of the tag $version, the last release where unset, from a clone of the
+# toolkit that it removes.
 fetch() {
     url=${TOOLKIT_URL:-https://github.com/zadykian/toolkit}
     if [ -z "$version" ]; then
