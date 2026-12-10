@@ -16,7 +16,6 @@
 # The globs of EXCLUDE as excluded last read it, and their regular expressions.
 glob_source='' glob_regexes=()
 
-# glob_regex prints the extended regular expression that matches the paths the glob $1 matches.
 glob_regex() {
     local glob=$1 regex='' rest i=0 set='^\[(!?)(]?[^]]*)]'
     while [ "$i" -lt "${#glob}" ]; do
@@ -47,7 +46,6 @@ glob_regex() {
     printf '^%s$' "$regex"
 }
 
-# excluded succeeds where the path $1 matches one of the globs of $EXCLUDE.
 excluded() {
     local glob regex
     if [ "${EXCLUDE-}" != "$glob_source" ]; then

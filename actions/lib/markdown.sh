@@ -6,17 +6,26 @@
 #   markdown_read TEXT   reads the Markdown TEXT into the arrays below
 #   first LEVEL TEXT     prints the index of the first heading TEXT of the level LEVEL, or -1
 #   section I            prints the text lines of the heading I's section, up to the next heading
-#   filled LINE          prints the index of the last line, at or before LINE, that holds something
-#   quote TEXT           prints TEXT as a Markdown code span, cut to 60 characters
-#   trailers LINES...    prints the index of the first trailer among the message LINES
-#   footers              prints the first and last lines of the description's footers
+#   filled LINE          prints the index of the last line, at or before LINE, that holds
+#                        something, or -1
+#   quote TEXT           prints TEXT, without its outer blanks, as a Markdown code span, cut to 60
+#                        characters
+#   trailers LINES...    prints the index of the first trailer among the message LINES, or their
+#                        count where they end in none
+#   footers              prints "FIRST LAST", the first and last lines of the description's
+#                        footers, or LAST < FIRST where it has none; call it after markdown_read
 #
 # markdown_read sets the arrays of the lines, kinds and texts, and of the headings, h_starts,
 # h_ends, h_levels, h_texts and h_quotes, as its comments say. A heading may be an ATX one, as
 # `## Title`, or a setext one, a line underlined with === or ---. A heading in a fenced code block
 # or in an HTML comment is none.
+#
+# As git reads them, a message's trailers are its last paragraph, other than the header's, where
+# each line is `Token: value` or continues the line before it. A description's footers are read
+# the same way, with `BREAKING CHANGE` as a token too. An attribution line, as
+# `🤖 Generated with [Claude Code](...)`, and the paragraphs of a link alone after it end the
+# description below them, and are no footer.
 
-# quote prints the text $1 as a Markdown code span, without its outer blanks, cut to 60 characters.
 quote() {
     local text=$1
     text=${text#"${text%%[![:blank:]]*}"} text=${text%"${text##*[![:blank:]]}"}
@@ -24,9 +33,6 @@ quote() {
     if [[ $text == *"\`"* ]]; then printf "\`\` %s \`\`" "$text"; else printf "\`%s\`" "$text"; fi
 }
 
-# trailers prints the index of the first trailer among the message lines $@, or $# where they end
-# in none. As git reads them, the trailers are the last paragraph, other than the header's, where
-# each line is `Token: value` or continues the line before it.
 trailers() { trailers_of '[[:alnum:]-]+' "$@"; }
 
 # trailers_of prints what trailers does, where the regex $1 matches a line's token.
@@ -44,18 +50,12 @@ trailers_of() {
     echo "$start"
 }
 
-# footers prints "FIRST LAST", the indexes of the first and last line of the description's footers,
-# or LAST < FIRST where it has none. Call it after markdown_read. As `trailers` reads a commit's,
-# the footers are the last paragraph, other than the first, where each line is `Token: value`,
-# where `BREAKING CHANGE` is a token, or continues the line before it. An attribution line, as
-# `🤖 Generated with [Claude Code](...)`, and the paragraphs of a link alone after it end the
-# description below them, and are no footer.
 footers() {
     local last lines=() i first at
     local by='^(🤖 )?Generated with '
     local link='^[[:blank:]]*(<?https?://[^[:space:]]+>?|\[[^]]*\]\([^)]*\))[[:blank:]]*$'
     last=$(filled $((${#kinds[@]} - 1)))
-    # Below the attribution line may come paragraphs of a link alone, as Claude Code on the web adds.
+    # Claude Code on the web adds paragraphs of a link alone below the attribution line.
     at=$last
     while ((at >= 0)) && [ "${kinds[at]}" = text ] && [[ ${texts[at]} =~ $link ]]; do
         at=$(filled $((at - 1)))
@@ -78,7 +78,6 @@ markdown_heading() {
     h_quotes+=("$5")
 }
 
-# first prints the index of the first heading of the level $1 and the text $2, or -1.
 first() {
     local i
     for i in "${!h_texts[@]}"; do
@@ -87,7 +86,6 @@ first() {
     echo -1
 }
 
-# filled prints the index of the last line, at or before the line $1, that holds something, or -1.
 filled() {
     local i=$1
     while ((i >= 0)) && [ "${kinds[i]}" != code ] && [ -z "${texts[i]//[[:blank:]]/}" ]; do
@@ -96,7 +94,6 @@ filled() {
     echo "$i"
 }
 
-# section prints the text lines of the heading $1's section, up to the next heading.
 section() {
     local i end=${#kinds[@]}
     [ "$1" = $((${#h_starts[@]} - 1)) ] || end=${h_starts[$1 + 1]}
@@ -105,7 +102,6 @@ section() {
     done
 }
 
-# markdown_read reads the Markdown $1 into the lines and the headings below.
 markdown_read() {
     local fence hidden para opener closer atx closing setext item line visible rest n level text i
     # The text's lines from 0, as Markdown reads them: kinds[i] is text, code or heading, and

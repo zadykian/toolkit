@@ -7,6 +7,10 @@
 # NAME is the action's, RULE the key that its rule declares, and GLOB, as glob.sh reads one,
 # narrows the line to the findings of the files it matches. Sourcing it defines functions and sets
 # the accepted_ variables, and runs nothing.
+#
+#   report_accept TEXT  moves each finding that a line of the footers of the description TEXT
+#                       accepts to the accepted ones. A line of the action that names no rule, has
+#                       no reason or matches no finding is a finding of the rule accepts.
 # shellcheck source=actions/lib/glob.sh
 . "$(dirname "${BASH_SOURCE[0]}")/glob.sh"
 # shellcheck source=actions/lib/markdown.sh
@@ -15,9 +19,6 @@
 # The accepted findings, as report.sh's findings are by index, and the reason of each.
 accepted_rules=() accepted_messages=() accepted_files=() accepted_lines=() accepted_reasons=()
 
-# report_accept moves each finding that a line of the footers of the description $1 accepts from
-# the findings to the accepted ones. A line of the action that names no rule, has no reason or
-# matches no finding is a finding of the rule accepts.
 report_accept() {
     local first last i j line rest head reason action key glob gone=' ' keep=() bad=() used keys
     printf -v keys "%s, " "${report_keys[@]-}"
