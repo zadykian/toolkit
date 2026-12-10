@@ -1,6 +1,6 @@
 #!/bin/sh
-# Keeps the files short: each is at most 300 lines. It checks the files git lists, new ones
-# included but not those it ignores, or those of the FILEs it caps:
+# Keeps the files short: each is at most 300 lines, and an agent context file 200. It checks the
+# files git lists, new ones included but not those it ignores, or those of the FILEs it caps:
 #
 #   tools/sizecheck [FILE...]
 #
@@ -11,8 +11,20 @@
 
 set -eu
 
-# max is the cap, in lines.
+# max is the cap, in lines, and agent_max that of an agent context file.
 max=300
+agent_max=200
+
+# cap prints the cap of the file $1. An agent context file is a CLAUDE.md, an AGENTS.md or a file
+# of .claude/rules/, which an agent reads whole into its context.
+cap() {
+    case $1 in
+    CLAUDE.md | */CLAUDE.md | AGENTS.md | */AGENTS.md | .claude/rules/* | */.claude/rules/*)
+        echo "$agent_max"
+        ;;
+    *) echo "$max" ;;
+    esac
+}
 
 # exempt says whether the file $1 is generated or vendored.
 exempt() {
@@ -40,8 +52,9 @@ main() {
         ! exempt "$file" || continue
         # awk counts a last line without its newline too.
         lines=$(awk 'END { print NR }' "$file")
-        if [ "$lines" -gt "$max" ]; then
-            printf '%s: %d lines, over the cap of %d\n' "$file" "$lines" "$max"
+        limit=$(cap "$file")
+        if [ "$lines" -gt "$limit" ]; then
+            printf '%s: %d lines, over the cap of %d\n' "$file" "$lines" "$limit"
             status=1
         fi
     done <"$tmp/files"
