@@ -84,7 +84,7 @@ It reads the pull request through GitHub's API alone, and checks out nothing:
 A footer of the description, `Accepts: banned-terms RULE [GLOB]: REASON`, accepts the
 findings of RULE, the first term of a group of terms.json, as `helper`. The report gives each
 rule's key in its section, lists each accepted finding with the reason, and warns no more.
-See [the skill](../../skills/atomic-commits/SKILL.md#6-stack-mechanics-git--238).
+See [the skill](../../skills/pull-requests/SKILL.md#3-stack-mechanics-git--238).
 
 ## Inputs
 
@@ -95,7 +95,7 @@ See [the skill](../../skills/atomic-commits/SKILL.md#6-stack-mechanics-git--238)
 | `exclude` | generated files       | The files to skip, a glob a line, as git's `:(glob)` matches |
 
 The default `exclude`, in [action.yml](action.yml), holds the lockfiles, generated code and vendored
-code that atomic-commits leaves out of its counts. A value of your own replaces it.
+code that the commits skill leaves out of its counts. A value of your own replaces it.
 
 ## Limits
 

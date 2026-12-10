@@ -25,7 +25,7 @@ Reply with a plan and ask for approval:
 - the changes, with `file:line` references;
 - what to check: the repository's gates, CI's jobs and the tests;
 - open decisions, each with a recommendation;
-- the pull request, or the stack where the change has seams, as `atomic-commits` cuts it;
+- the pull request, or the stack where the change has seams, as `pull-requests` cuts it;
 - the issues, where the change holds several purposes, as section 3 cuts it, and what each waits
   for.
 
@@ -44,7 +44,7 @@ pull request in flight by its number, as an issue that builds on its head does.
 
 ## 3. Write it
 
-The title is a Conventional Commits header, as `atomic-commits` sets a commit's.
+The title is a Conventional Commits header, as `commits` sets a commit's.
 
 The body's fields are in [change.yml](change.yml), beside this file: the issue form that a
 repository copies to `.github/ISSUE_TEMPLATE/`. Read the file before you write the body.
@@ -57,13 +57,13 @@ repository copies to `.github/ISSUE_TEMPLATE/`. Read the file before you write t
 - The whole body is 4000 characters at most, headings included, each line end counted as one.
 
 An issue is one purpose: a behavior that a user or a caller can name. It lands as one pull
-request, or as one stack where `atomic-commits` finds seams in it. Cut a change into issues by
+request, or as one stack where `pull-requests` finds seams in it. Cut a change into issues by
 purpose, never by size:
 
 - into issues that each stand alone, where its purposes share no goal;
 - or into an umbrella issue and its sub-issues, where they share one. The umbrella gives the goal
   and the facts the parts share, and each sub-issue one purpose. GitHub lists the sub-issues on
-  the umbrella, so its body lists none. They land on one integration branch, as `atomic-commits`
+  the umbrella, so its body lists none. They land on one integration branch, as `pull-requests`
   sets it.
 
 A layer, a file or a step toward a behavior is no purpose, and takes no issue of its own. Nor does

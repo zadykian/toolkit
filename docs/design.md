@@ -13,7 +13,7 @@ The skills name each other, so `grill-with-docs` needs `grill-me` and `domain-mo
 with it, `tdd` needs `codebase-design`, and `improve-codebase-architecture` needs `codebase-design`,
 `grill-me` and `domain-modeling`. `grill-me`, `codebase-design` and `improve-codebase-architecture`
 defer to the lean bundle's `delegate`, and `codebase-design` to its `fan-out` too. `tdd` defers to
-the flow bundle's `atomic-commits`, and `grill-me` to its `issue`. A repository names for it the
+the flow bundle's `commits`, and `grill-me` to its `issue`. A repository names for it the
 paths of its glossary and its decision records, and its test command.
 
 ## grill-me
@@ -68,7 +68,7 @@ Run as `/design:show-me`, by hand alone. It needs no other skill.
 Runs red-green slices at seams the user agrees: one test, then the code that passes it, and
 repeat. It says what a good test is, which anti-patterns to avoid, and what to mock. Where no user
 is present, the plan and the report state the seams. A commit holds a test with its code, as
-`atomic-commits` says. A refactor that eases the next test lands first, and a cleanup after green
+`commits` says. A refactor that eases the next test lands first, and a cleanup after green
 lands last, each in a commit of its own. `tests.md` has good and bad examples, and `mocking.md`
 follows the dependency categories of `codebase-design`: mock only a true external one. I/O that the
 repository controls runs as the real service, in a throwaway instance of each run, which the test

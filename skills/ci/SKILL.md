@@ -58,7 +58,7 @@ jobs:
 - **The top** of a stack holds every change below it, so it alone runs the long jobs.
 - **A pull request on an integration branch** has that branch as its base, so its long jobs
   skip, a ready one's too. They run on the branch's own pull request into the default branch,
-  which `atomic-commits` marks ready once its last sub-issue merges.
+  which `pull-requests` marks ready once its last sub-issue merges.
 - **Outside a stack**, `stack` is null: null == null holds, and the pull request's own base
   stands for the stack's. On another event, such as a push or a release's call, the job runs.
 

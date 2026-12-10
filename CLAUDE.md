@@ -16,9 +16,9 @@ and action does, how to install and pin them, and what a version's parts mean.
   `hooks/hooks.json` holds, so the root holds none of them.
 - `skills/NAME/SKILL.md`: a skill, which a bundle offers as `/BUNDLE:NAME`, and
   `gh skill install` copies as `/NAME`. Its directory holds `SKILL.md`, and the files it reads,
-  such as banned-terms' `terms.json` and atomic-commits' `integration-branch.md`, as gh copies the
+  such as banned-terms' `terms.json` and pull-requests' `integration-branch.md`, as gh copies the
   whole directory into a repository.
-  It also holds the templates of what the skill writes, such as atomic-commits'
+  It also holds the templates of what the skill writes, such as pull-requests'
   `pull_request_template.md`, and `.github/` holds the toolkit's own copy of each.
 - `hooks/`: the hooks of the lint and lean bundles, which Claude Code runs from its copy of the
   marketplace.
@@ -105,12 +105,13 @@ skills, its warnings counted as errors, and `tools/layoutcheck`.
 
 ## Commits and pull requests
 
-- [atomic-commits](skills/atomic-commits/SKILL.md) sets how commits and pull requests are cut and
-  written. `.github/workflows/rules.yml` warns on a pull request that breaks its rules.
+- [commits](skills/commits/SKILL.md) sets how commits are cut and written, and
+  [pull-requests](skills/pull-requests/SKILL.md) how pull requests are.
+  `.github/workflows/rules.yml` warns on a pull request that breaks their rules.
 - A commit's scope is the name of the skill or the action it changes, as `feat(land):` or
-  `fix(pr-description):`. Where a skill and an action share a name, as `atomic-commits` and
-  `banned-terms` do, the scope covers both. The hooks take `lint`, their bundle's name, and
-  `actions/lib/` takes `lib`. A change across them takes none.
+  `fix(pr-description):`. Where a skill and an action share a name, as `commits`,
+  `pull-requests` and `banned-terms` do, the scope covers both. The hooks take `lint`, their
+  bundle's name, and `actions/lib/` takes `lib`. A change across them takes none.
 - A size counts a skill's Markdown, which is what the toolkit ships: `rules.yml` leaves out the
   lines of `tests/` alone.
 - Commits are signed, as `main`'s ruleset requires.

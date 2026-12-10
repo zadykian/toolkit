@@ -4,16 +4,26 @@ The way a change goes from an idea to `main`: plan it as an issue, commit it in 
 land the stack of pull requests by GitHub's merge. The bundle is `flow@zadykian`, as
 [the README](../README.md#install) shows.
 
-## atomic-commits
+## commits
 
 Has Claude deliver a change as self-contained [Conventional Commits][cc], each of which builds
-and passes the tests. A pull request is one purpose: the behavior its issue plans, with its tests
-and docs. Only a change with seams becomes a stack, each pull request of which leaves `main` green.
-A stack holds 5 at most and closes only the issues that planned it, so larger work splits into
-sub-issues by purpose. A size cuts nothing: a commit over 300 lines, or a pull request over 1000,
-asks for a seam, and stays whole where it has none. Tests and docs count toward neither. Claude
-uses it as it commits in a git repository, or as `/flow:atomic-commits`. To link a stack on GitHub,
-it needs `gh`, logged in, with the `github/gh-stack` extension.
+and passes the tests. A size cuts nothing: a commit over 300 lines asks for a seam, and stays whole
+where it has none. Tests and docs count toward no size. Claude uses it as it commits in a git
+repository, or as `/flow:commits`. Every rule of the skill holds in every repository: the header,
+its types and scopes, and the body.
+
+In CI, the toolkit's [`commits` action][commits-action] warns on a pull request whose commits break
+the skill's rules. It only warns, and blocks no merge.
+
+## pull-requests
+
+Has Claude gather the commits into pull requests. A pull request is one purpose: the behavior its
+issue plans, with its tests and docs. Only a change with seams becomes a stack, each pull request
+of which leaves `main` green. A stack holds 5 at most and closes only the issues that planned it,
+so larger work splits into sub-issues by purpose. A pull request over 1000 lines asks for a seam,
+and stays whole where it has none. Claude uses it as it opens pull requests, or as
+`/flow:pull-requests`. It needs `commits`. To link a stack on GitHub, it needs `gh`, logged in,
+with the `github/gh-stack` extension.
 
 A pull request's description opens with its title, word for word, in its one level-1 heading,
 `# {NAME}`. Then come `## Problem`, one to three sentences, and `## Changes`, bullets by behavior.
@@ -23,7 +33,7 @@ at most, not counting the title, the footers and the attribution line. A reposit
 each new pull request's description with that form, where the author puts the title in place of
 `{NAME}`.
 
-In CI, the toolkit's [`atomic-commits` action][ac-action] warns on a pull request whose commits,
+In CI, the toolkit's [`pull-requests` action][prs-action] warns on a pull request whose merges,
 size, stack or title break the skill's rules, and the [`pr-description` action][pd-action] on its
 description. Both only warn: neither blocks the merge.
 
@@ -35,10 +45,9 @@ bottom first, once its checks pass. That branch lands on `main` by one pull requ
 the last sub-issue merges. So CI runs its long jobs on one stack at a time, as [ci](#ci) gates
 them.
 
-Every rule of the skill holds in every repository: the header, its types and scopes, and the
-body. So do the pull request's title and description, the size limits, the plan and the stack. The
-repository's CLAUDE.md names only facts, such as its build and test commands and the paths of its
-tests, docs and generated code.
+Every rule of the skill holds in every repository: the pull request's title and description, the
+size limits, the plan and the stack. The repository's CLAUDE.md names for both skills only facts,
+such as its build and test commands and the paths of its tests, docs and generated code.
 
 ## issue
 
@@ -128,11 +137,12 @@ The repository's CLAUDE.md names its short jobs, the reviews it asks for, and wh
 publishes release files.
 
 [cc]: https://www.conventionalcommits.org/en/v1.0.0/
-[ac-action]: ../actions/atomic-commits
+[commits-action]: ../actions/commits
+[prs-action]: ../actions/pull-requests
 [pd-action]: ../actions/pr-description
 [is-action]: ../actions/issue
-[pr-template]: ../skills/atomic-commits/pull_request_template.md
-[integration]: ../skills/atomic-commits/integration-branch.md
+[pr-template]: ../skills/pull-requests/pull_request_template.md
+[integration]: ../skills/pull-requests/integration-branch.md
 [issue-form]: ../skills/issue/change.yml
 [gh-stack]: https://github.com/github/gh-stack
 [ruleset-main]: ../skills/repo-settings/main.json

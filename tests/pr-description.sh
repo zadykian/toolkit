@@ -2,7 +2,7 @@
 # The cases of pr-description/check.sh, each a description of pull request #1.
 
 # The check links to the skill on main, as check runs it from this checkout.
-skill=https://github.com/zadykian/toolkit/blob/main/skills/atomic-commits/SKILL.md
+skill=https://github.com/zadykian/toolkit/blob/main/skills/pull-requests/SKILL.md
 
 # describe starts the case $1, of pull request #1 with the description $2 and the fields of the
 # JSON $3 over it, and checks it.
@@ -22,7 +22,7 @@ titled() {
 setup warns-on-an-empty-description
 check pr-description
 warns '::warning title=pr-description%3A The description is empty::The description of #1 is empty.'
-summarizes "The rule: $skill#6-stack-mechanics-git--238"
+summarizes "The rule: $skill#4-description"
 summarizes '# {NAME}
 
 ## Problem
@@ -131,7 +131,7 @@ warns "\`## Problem\`, line 3 of the description, holds no prose."
 warns "\`## Changes\`, line 7 of the description, holds no bullet."
 warnings 2
 
-describe warns-on-the-shipped-template "$(<"$ROOT/skills/atomic-commits/pull_request_template.md")"
+describe warns-on-the-shipped-template "$(<"$ROOT/skills/pull-requests/pull_request_template.md")"
 warns 'pr-description%3A A Problem section in prose does not follow the title::'
 warns 'pr-description%3A The description has no Changes section of bullets after Problem::'
 warns "The heading \`# {NAME}\`, line 1 of the description, is the template's"
@@ -242,5 +242,5 @@ warns "The description holds 260 words, outside code blocks"
 
 # An Accepts footer stands beside the BREAKING CHANGE: footer.
 titled passes-a-breaking-change-and-an-accepts 'feat!: drop it' \
-    "$problem$changes"$'\n\nAccepts: atomic-commits pr-size: A rename.\nBREAKING CHANGE: it is gone.'
+    "$problem$changes"$'\n\nAccepts: pull-requests pr-size: A rename.\nBREAKING CHANGE: it is gone.'
 warnings 0
