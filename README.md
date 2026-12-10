@@ -31,6 +31,7 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 | design | grill-with-docs | `/design:grill-with-docs`, by hand   | Grills, and keeps glossary and ADRs   |
 | design | domain-modeling | by Claude as it names terms          | Sharpens terms, glossary and ADRs     |
 | design | codebase-design | by Claude as it designs a module     | Deep-module terms, and seam rules     |
+| design | show-me         | `/design:show-me`, by hand           | Shows a topic in small views          |
 | design | tdd             | by Claude, test-first                | Red-green slices at agreed seams      |
 | design | improve-codebase-architecture | `/design:improve-codebase-architecture`, by hand | Scans for deepening, then grills |
 
@@ -227,5 +228,6 @@ done
 ## License
 
 [MIT](LICENSE). The design bundle's skills are a one-time fork of the MIT-licensed
-[mattpocock/skills](https://github.com/mattpocock/skills) at commit 4ae2317. Each of them carries a
-copy of its licence.
+[mattpocock/skills](https://github.com/mattpocock/skills) at commit 4ae2317, bar `show-me`. That one
+is a one-time fork of the MIT-licensed [humanlayer/skills](https://github.com/humanlayer/skills) at
+commit 4d69d20. Each of them carries a copy of its licence.

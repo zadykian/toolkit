@@ -175,13 +175,14 @@
       "repository": "https://github.com/zadykian/toolkit",
       "license": "MIT",
       "category": "development",
-      "keywords": ["design", "interview", "glossary", "decision-records", "tdd", "architecture"],
+      "keywords": ["design", "interview", "glossary", "decision-records", "tdd", "architecture", "diagrams"],
       "skills": [
         "./skills/codebase-design",
         "./skills/domain-modeling",
         "./skills/grill-me",
         "./skills/grill-with-docs",
         "./skills/improve-codebase-architecture",
+        "./skills/show-me",
         "./skills/tdd"
       ]
     }

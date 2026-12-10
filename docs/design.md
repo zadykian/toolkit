@@ -2,10 +2,12 @@
 
 The `design` plugin sharpens a design before code is written. It has an interview that tests a
 plan, and a glossary and decision records kept as the talk goes. It adds a vocabulary of deep
-modules, test-first slices, and a scan for architecture to deepen. Its skills are a one-time fork of
-[mattpocock/skills](https://github.com/mattpocock/skills) at commit 4ae2317, under its MIT licence.
-The fork tracks no upstream, and each skill carries a copy of that licence. The bundle is
-`design@zadykian`, as [the README](../README.md#install) shows.
+modules, test-first slices, a scan for architecture to deepen, and views that show a topic's shape.
+`show-me` is a one-time fork of [humanlayer/skills](https://github.com/humanlayer/skills) at
+commit 4d69d20, and the other skills of [mattpocock/skills](https://github.com/mattpocock/skills)
+at commit 4ae2317, each under its MIT licence. Neither fork tracks its upstream, and each skill
+carries a copy of its licence. The bundle is `design@zadykian`, as
+[the README](../README.md#install) shows.
 
 The skills name each other, so `grill-with-docs` needs `grill-me` and `domain-modeling` installed
 with it, `tdd` needs `codebase-design`, and `improve-codebase-architecture` needs `codebase-design`,
@@ -51,6 +53,15 @@ categories, and says how each is tested across the seam: mock only a true extern
 
 A repository names, in its CLAUDE.md or `.claude/rules/`, the path of its glossary and its test
 command. Where it names none, the glossary is `GLOSSARY.md`.
+
+## show-me
+
+Shows the topic of the conversation in the smallest view that makes the point. Pseudocode shows
+logic, and a call tree shows control flow. A package tree shows the types each package owns, and a
+file tree what each file owns. Mermaid shows how parts talk. A change to a shape that exists takes
+a `diff` of that shape. A UI or a dense concept takes one HTML page, which Claude writes to the
+session's scratch directory. It shows the page with a tool the session offers, or gives its path.
+Run as `/design:show-me`, by hand alone. It needs no other skill.
 
 ## tdd
 
