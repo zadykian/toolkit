@@ -35,5 +35,21 @@
   {
     "terms": ["simply", "basically", "obviously"],
     "hint": "Filler: delete it"
+  },
+  {
+    "terms": ["previously", "formerly", "no longer", "anymore"],
+    "hint": "Tells history: say what holds now, and leave the past to git and the reason to a decision record",
+    "only": "files",
+    "skip": [
+      "**/[Aa][Dd][Rr]/**",
+      "**/[Aa][Dd][Rr][Ss]/**",
+      "**/decisions/**",
+      "**/[Cc][Hh][Aa][Nn][Gg][Ee][Ll][Oo][Gg]*",
+      "**/[Cc][Hh][Aa][Nn][Gg][Ee][Ll][Oo][Gg]*/**",
+      "**/.changeset/**",
+      "**/CHANGES*",
+      "**/HISTORY*",
+      "**/NEWS*"
+    ]
   }
 ]

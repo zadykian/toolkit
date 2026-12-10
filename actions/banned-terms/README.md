@@ -1,7 +1,7 @@
 # banned-terms
 
-Warns on vague names and fillers, such as `helper`, `utils` and `simply`, in what a pull request
-adds. The [banned-terms](../../skills/banned-terms/SKILL.md) skill teaches the agent to keep them
+Warns on vague names, fillers and history words, such as `helper`, `utils`, `simply` and
+`no longer`, in what a pull request adds. The [banned-terms](../../skills/banned-terms/SKILL.md) skill teaches the agent to keep them
 out, and each finding links to it. The action never blocks the merge: its job passes, whatever it
 finds.
 
@@ -49,7 +49,13 @@ lists the terms, and its fix is the hint.
 A term matches a token. A text splits into tokens at each character other than an ASCII letter or
 digit, then before each hump of camelCase and PascalCase, and each token is lowercased. So
 `HTTPHelper` gives `http` and `helper`, and `使用helper` gives `helper`. A `\n`, `\r` or `\t` reads
-as a space too, so `\thelper` gives `helper` and `thelper`.
+as a space too, so `\thelper` gives `helper` and `thelper`. A term of several words, as
+`no longer`, matches its tokens in a row, so `noLonger` matches and `longer, no` does not.
+
+A group's `only`, set to `files`, keeps it to the lines and paths of files: it skips the
+title, the description and the commits. Its `skip` lists globs of the files it skips, as `exclude`
+reads them. The history words keep to files, and skip decision records and changelogs, as a
+commit, a description and a record tell history by design.
 
 A group's `except` lists the regexes of well-known names that hold its terms, as Go's
 `t.Helper()`, git's `credential.helper` and Unix's `etc/`. The action drops their matches from a

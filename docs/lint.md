@@ -190,10 +190,11 @@ The skill holds no language's facts: each comes from the repository. The cap is 
 
 ## banned-terms
 
-Keeps vague names and fillers, such as `helper`, `utils`, `misc` and `simply`, out of new code and
-prose. It covers the names of files, types, functions and variables, and comments, docs, commit
-messages and pull requests. A term matches a whole word, so `str_utils.py` matches but `utilize`
-does not. The skill holds for new text alone, and renames nothing unasked.
+Keeps vague names, fillers and history words, such as `helper`, `utils`, `simply` and
+`no longer`, out of new code and prose. It covers the names of files, types, functions and
+variables, and comments, docs, commit messages and pull requests. A term matches a whole word, so
+`str_utils.py` matches but `utilize` does not. The history words keep to files, and skip decision
+records and changelogs. The skill holds for new text alone, and renames nothing unasked.
 
 Claude uses it as it works on the files that `writing` covers too, as its `paths` lists them, or
 as `/lint:banned-terms`. The list holds in every repository, which adds no term of its own and

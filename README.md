@@ -8,32 +8,32 @@ marketplace, `zadykian`, of five bundles. They and the actions release at one ve
 
 ## The bundles
 
-| Bundle | Skill           | Run as                               | What it does                          |
-| ------ | --------------- | ------------------------------------ | ------------------------------------- |
-| flow   | commits         | by Claude as it commits              | Atomic Conventional Commits           |
-| flow   | pull-requests   | by Claude as it opens a PR           | A PR for each purpose, and stacks     |
-| flow   | issue           | `/flow:issue [topic]`                | Plans a change, then files the issue  |
-| flow   | ci              | by Claude as it edits a workflow     | Short and long jobs, stacks in turn   |
-| flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases |
-| flow   | repo-settings   | `/flow:repo-settings`, by hand       | Checks the settings stacks land by    |
-| docs   | writing         | by Claude as it edits a file         | The policy for docs, comments, help   |
-| docs   | trim            | `/docs:trim FILE...`                 | Trims files to the writing policy     |
-| lint   | split-file      | `/lint:split-file FILE`              | Splits a source file over its cap     |
-| lint   | banned-terms    | by Claude as it writes code or prose | Keeps vague names and fillers out     |
-| lint   | its hooks       | after each edit, and as Claude stops | Run the repository's own lint gates   |
-| lean   | cost            | `/lean:cost [SESSION...]`, by hand   | Reports what sessions cost, and why   |
-| lean   | delegate        | by Claude as it spawns a subagent    | When to hand off, to whom, the brief  |
-| lean   | fan-out         | by Claude as it writes a workflow    | Sizes review by risk, tiers agents    |
-| lean   | its hook        | before the Workflow tool             | Denies an agent with no tier          |
-| lean   | context         | by Claude in a long session          | Reads by range, checkpoints, compacts |
-| lean   | wait            | by Claude as it waits on work        | Backgrounds work, bounds a wait       |
-| lean   | its hook        | before the Bash tool                 | Denies an unbounded foreground poll   |
-| design | grill-me        | `/design:grill-me`, or by Claude     | Interviews you on a plan, in rounds   |
-| design | grill-with-docs | `/design:grill-with-docs`, by hand   | Grills, and keeps glossary and ADRs   |
-| design | domain-modeling | by Claude as it names terms          | Sharpens terms, glossary and ADRs     |
-| design | codebase-design | by Claude as it designs a module     | Deep-module terms, and seam rules     |
-| design | show-me         | `/design:show-me`, by hand           | Shows a topic in small views          |
-| design | tdd             | by Claude, test-first                | Red-green slices at agreed seams      |
+| Bundle | Skill           | Run as                               | What it does                                  |
+| ------ | --------------- | ------------------------------------ | --------------------------------------------- |
+| flow   | commits         | by Claude as it commits              | Atomic Conventional Commits                   |
+| flow   | pull-requests   | by Claude as it opens a PR           | A PR for each purpose, and stacks             |
+| flow   | issue           | `/flow:issue [topic]`                | Plans a change, then files the issue          |
+| flow   | ci              | by Claude as it edits a workflow     | Short and long jobs, stacks in turn           |
+| flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases         |
+| flow   | repo-settings   | `/flow:repo-settings`, by hand       | Checks the settings stacks land by            |
+| docs   | writing         | by Claude as it edits a file         | The policy for docs, comments, help           |
+| docs   | trim            | `/docs:trim FILE...`                 | Trims files to the writing policy             |
+| lint   | split-file      | `/lint:split-file FILE`              | Splits a source file over its cap             |
+| lint   | banned-terms    | by Claude as it writes code or prose | Keeps vague names, fillers, history words out |
+| lint   | its hooks       | after each edit, and as Claude stops | Run the repository's own lint gates           |
+| lean   | cost            | `/lean:cost [SESSION...]`, by hand   | Reports what sessions cost, and why           |
+| lean   | delegate        | by Claude as it spawns a subagent    | When to hand off, to whom, the brief          |
+| lean   | fan-out         | by Claude as it writes a workflow    | Sizes review by risk, tiers agents            |
+| lean   | its hook        | before the Workflow tool             | Denies an agent with no tier                  |
+| lean   | context         | by Claude in a long session          | Reads by range, checkpoints, compacts         |
+| lean   | wait            | by Claude as it waits on work        | Backgrounds work, bounds a wait               |
+| lean   | its hook        | before the Bash tool                 | Denies an unbounded foreground poll           |
+| design | grill-me        | `/design:grill-me`, or by Claude     | Interviews you on a plan, in rounds           |
+| design | grill-with-docs | `/design:grill-with-docs`, by hand   | Grills, and keeps glossary and ADRs           |
+| design | domain-modeling | by Claude as it names terms          | Sharpens terms, glossary and ADRs             |
+| design | codebase-design | by Claude as it designs a module     | Deep-module terms, and seam rules             |
+| design | show-me         | `/design:show-me`, by hand           | Shows a topic in small views                  |
+| design | tdd             | by Claude, test-first                | Red-green slices at agreed seams              |
 | design | improve-codebase-architecture | `/design:improve-codebase-architecture`, by hand | Scans for deepening, then grills |
 
 Claude Code names a bundle's skill after the bundle, as `/flow:land`. Claude also uses a skill
@@ -93,13 +93,13 @@ copies no hooks: the lint bundle's come with the plugin alone.
 
 ## The actions
 
-| Action                                   | Skill         | What it does                                       |
-| ---------------------------------------- | ------------- | -------------------------------------------------- |
-| [commits](actions/commits)               | commits       | Warns on a PR's commit headers, bodies and sizes   |
-| [pull-requests](actions/pull-requests)   | pull-requests | Warns on a PR's merges, size, stack or title       |
-| [pr-description](actions/pr-description) | pull-requests | Warns on a description off title, Problem, Changes |
-| [issue](actions/issue)                   | issue         | Warns on an issue's title or body off its form     |
-| [banned-terms](actions/banned-terms)     | banned-terms  | Warns on vague names and fillers that a PR adds    |
+| Action                                   | Skill         | What it does                                           |
+| ---------------------------------------- | ------------- | ------------------------------------------------------ |
+| [commits](actions/commits)               | commits       | Warns on a PR's commit headers, bodies and sizes       |
+| [pull-requests](actions/pull-requests)   | pull-requests | Warns on a PR's merges, size, stack or title           |
+| [pr-description](actions/pr-description) | pull-requests | Warns on a description off title, Problem, Changes     |
+| [issue](actions/issue)                   | issue         | Warns on an issue's title or body off its form         |
+| [banned-terms](actions/banned-terms)     | banned-terms  | Warns on vague names, fillers, history words a PR adds |
 
 The checks warn and never block. Each annotates its run, writes a job summary and keeps one
 comment of its own up to date, and its job passes. A check reads the pull request or the issue
