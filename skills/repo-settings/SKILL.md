@@ -59,6 +59,8 @@ printed, and stop.
 - `required_status_checks`: the short jobs, as `ci` sorts them, each by the name that
   `gh pr checks N` shows. `strict_required_status_checks_policy` requires a branch up to date, so
   that a merge's tree is the tree CI checked. A long job may be required too, as `ci` says.
+  A post-merge job never is: no pull request runs it, so its check would stay pending. Report a
+  required one, to take out before the pull request that makes it post-merge lands.
 - No `required_linear_history`, which refuses a merge commit.
 
 A classic branch protection rule guards the branch twice: report one, read by
@@ -73,8 +75,8 @@ publishes release files, immutable releases are on too, so that a release's file
 ## Report, then apply
 
 Report each setting that differs: its name, its value now, and the value above. Report a setting
-stricter than the one above, such as more required reviews or checks, and keep it. Then wait for
-the maintainer's approval, and apply what they approve:
+stricter than the one above, such as more required reviews or checks, and keep it, a required
+post-merge job aside. Then wait for the maintainer's approval, and apply what they approve:
 
 ```sh
 gh api -X PATCH 'repos/{owner}/{repo}' -F allow_merge_commit=true -F allow_squash_merge=false \
@@ -91,6 +93,7 @@ gh api -X PUT 'repos/{owner}/{repo}/immutable-releases'
   repository's.
 - `POST` makes a ruleset. `PUT` replaces the one of that ID whole, so FILE keeps each rule that
   it has beyond those above.
-- Never add a bypass actor, loosen a rule, or delete a ruleset or a protection rule.
+- Never add a bypass actor, loosen a rule, or delete a ruleset or a protection rule. Taking out a
+  required post-merge job, once approved, is the one exception.
 
 Read the settings again, and report what changed and what still differs.

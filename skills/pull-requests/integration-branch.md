@@ -51,8 +51,9 @@ gh stack merge <top> --merge --yes    # a stack, all of it under one merge
 - Its merges, and the commits they brought in, take no finding and count toward no size, as each
   sub-issue's own PR was checked.
 - It stays a draft while a sub-issue is open, so CI's long jobs wait. Once the last one merges,
-  mark it ready: `gh pr ready <number>`. What its checks or its review then find goes in a new PR
-  on the branch.
+  mark it ready: `gh pr ready <number>`. Where the repository has post-merge jobs in
+  place of long ones, as `ci` sorts them, the ready PR runs the short jobs alone. What its checks
+  or its review then find goes in a new PR on the branch.
 
 ## Catch up with main
 
