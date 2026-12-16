@@ -13,7 +13,7 @@ of a plugin marketplace, `zadykian`. They and the actions release at one version
 | flow   | commits         | by Claude as it commits              | Atomic Conventional Commits                   |
 | flow   | pull-requests   | by Claude as it opens a PR           | A PR for each purpose, and stacks             |
 | flow   | issue           | `/flow:issue [topic]`                | Plans a change, then files the issue          |
-| flow   | ci              | by Claude as it edits a workflow     | Short and long jobs, stacks in turn           |
+| flow   | ci              | by Claude as it edits a workflow     | Short, long and post-merge jobs               |
 | flow   | land            | `/flow:land PR... [vX.Y.Z]`, by hand | Lands a stack by merge, tags releases         |
 | flow   | repo-settings   | `/flow:repo-settings`, by hand       | Checks the settings stacks land by            |
 | docs   | writing         | by Claude as it edits a file         | The policy for docs, comments, help           |
