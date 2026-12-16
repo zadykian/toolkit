@@ -34,7 +34,8 @@ from the gh-stack extension: `gh extension install github/gh-stack`.
    not, stop: the stack needs a rebase (below).
 3. **Checks.** `gh pr checks N --watch`, until none is pending. Every check must have passed. Each
    job that the head's workflows run on a pull request must be among them: read them with
-   `git show HEAD_SHA:.github/workflows/FILE`. Stop on a check that failed or is missing, and
+   `git show HEAD_SHA:.github/workflows/FILE`. A post-merge job, as `ci` sorts them, is none of
+   them: neither wait for one nor start one. Stop on a check that failed or is missing, and
    report it. Rerun a failed job only where the repository names it a known flake.
 4. **Conversations.** Every review conversation resolved; the ruleset refuses the merge otherwise.
 
@@ -84,7 +85,8 @@ The branch's own pull request then lands it on main, as one pull request alone d
 steps:
 
 - **Each sub-issue merged.** `gh pr list --base BRANCH --json number` lists none open, BRANCH
-  being its head branch. The pull request is ready, so its long jobs have run.
+  being its head branch. The pull request is ready, so its long jobs have run. Post-merge jobs
+  have not, and first run on main once it lands.
 - **Never rebase it.** A rebase rewrites the merges that GitHub signed. Where it lacks main's
   head, merge main in on BRANCH, sign the merge, and push it:
   `git merge origin/main && git push origin BRANCH`. The checks run again.

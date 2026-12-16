@@ -46,10 +46,12 @@ as Vale or a confidentiality check.
 
 [`ci`][ci] has Claude write a repository's GitHub Actions workflows so that CI's load stays low.
 Short jobs run on every pull request, and long jobs on the top of a ready stack, so that a stack
-takes the runners once. Claude uses it as it writes or edits a workflow, or you run `/flow:ci`.
+takes the runners once. Post-merge jobs, which would hold each landing too long, run on no pull
+request: they run on `main`, each night, for a release and by hand. Claude uses it as it writes or
+edits a workflow, or you run `/flow:ci`.
 
-The repository's CLAUDE.md names its jobs, which of them are long, the checks its ruleset
-requires, and its known flakes.
+The repository's CLAUDE.md names its jobs, which of them are long and which are post-merge, the
+checks its ruleset requires, and its known flakes.
 
 ## land
 

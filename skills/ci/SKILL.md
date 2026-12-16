@@ -2,21 +2,23 @@
 name: ci
 description: >-
   Write a repository's GitHub Actions workflows: short jobs that run on every pull request, long
-  jobs that wait for a ready stack on the default branch, and what every job sets. Use when
-  writing or editing a workflow, or when CI's runners queue.
+  jobs that wait for a ready stack on the default branch, post-merge jobs that gate no merge, and
+  what every job sets. Use when writing or editing a workflow, or when CI's runners queue.
 ---
 
 # CI jobs
 
-A workflow sorts its jobs into two kinds and gates the long ones, as CI's load follows them. A
-stack of pull requests then takes the runners once, on its top, and stacks take them in turn.
+A repository sorts its jobs into short and long ones, and gates the long ones, as CI's load
+follows them. A stack of pull requests then takes the runners once, on its top, and stacks take
+them in turn. A job that would hold each landing too long may be of a third kind, which runs after
+the merge.
 
 ## The repository's rules
 
 The rules below hold in every repository. Its CLAUDE.md names facts alone: its jobs, which of
-them are long, the checks its ruleset requires, and its known flakes.
+them are long and which are post-merge, the checks its ruleset requires, and its known flakes.
 
-## 1. Short and long jobs
+## 1. Short, long and post-merge jobs
 
 A job is short where its `timeout-minutes` is 15 or less, on one hosted Linux runner: lint, a
 build, unit tests. A job is long where it takes more time, a matrix, or a runner that costs more,
@@ -32,6 +34,14 @@ A long job runs:
 
 - on a ready pull request alone, as section 2 gates it: on its push, or as its draft goes ready;
 - on each push to the default branch.
+
+A post-merge job gates no merge, as its time would hold each landing too long. A job is post-merge
+only where the repository's CLAUDE.md names it so: any other stays short or long, whatever its
+time. A post-merge job runs:
+
+- on each push to the default branch, and each night;
+- on a release's call, and by hand;
+- on no pull request, so no ruleset may require it.
 
 A job that its `if:` skips passes a required check, so the ruleset may require a long job. A
 workflow that never starts leaves the check pending. So gate a job by `if:`, never by `paths:` or
@@ -120,10 +130,65 @@ concurrency:
 - Write the group's name out: in a called workflow, `github.workflow` names the caller.
 - A release workflow calls the long jobs by `workflow_call` on its tag. The event there is the
   push, so the condition holds and they run.
-- Where one workflow must hold both kinds, each short job takes
+- Where one workflow must hold short and long jobs, each short job takes
   `if: github.event.action != 'ready_for_review'`, since that event repeats the head's commit.
   The group then ends in `-${{ github.event.action == 'ready_for_review' }}`, so that the run of
   that event cancels no short job of the run before it.
+
+### Post-merge jobs
+
+The post-merge jobs, where a repository has any, take a workflow with no `pull_request` trigger.
+So none of them takes the condition of section 2:
+
+```yaml
+name: post-merge
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: >-
+    post-merge-${{ github.event_name == 'workflow_dispatch' && github.workflow == 'post-merge' &&
+    github.ref || github.run_id }}
+  cancel-in-progress: true
+```
+
+- A push, a night and a release's call each take a group of their own run, so nothing cancels them.
+  A newer run by hand on a branch cancels the older.
+- A release started by hand is a `workflow_dispatch` too. There `github.workflow` is the release's
+  name, so the group compares it with this workflow's `name`.
+- A night runs the default branch's file, on its head. A run by hand takes the file of its
+  `--ref`, but GitHub finds the workflow only once its file is on the default branch.
+- In a release's call, `github.event_name` is the caller's, such as the tag's push. The calling
+  job grants each scope that the called jobs name, as they can take none past its own. The job that
+  publishes `needs` the call, so a red run stops the release.
+- **By hand is the maintainer's call.** Never start a run unasked, and ask for none before a
+  landing. Merges go on while the default branch's run is red.
+- **A red run needs a reader.** Report each one of a push or a night, by an issue or another record
+  that an agent can find. Any conclusion but `success` is red, as nothing cancels these runs.
+
+The report takes a workflow of its own, since as a job of this one it would need its write scope
+from the release's call too:
+
+```yaml
+name: post-merge-report
+
+on:
+  workflow_run:
+    workflows: [post-merge]
+    types: [completed]
+    branches: [main]
+```
+
+Its job takes `if: github.event.workflow_run.event != 'workflow_dispatch'`, which leaves out a run
+by hand. It holds a write scope, so it checks out no code: give zizmor that reason where it flags
+the trigger. `workflow_run` runs the default branch's file alone, so the report first runs once it
+has landed.
 
 ## 4. Every workflow and job
 
@@ -143,5 +208,15 @@ concurrency:
 Run the repository's gates on each workflow changed, such as actionlint and zizmor. Then read
 the checks of a draft and of a ready pull request: `gh pr checks N`. The draft shows the long jobs
 skipped, and the top of a ready stack shows them run.
+
+No pull request runs a post-merge job. Its first run is the push that lands it, so follow that run
+to its end: `gh run list --workflow FILE --event push --commit SHA` names it, SHA being the landed
+merge commit's, in full. It prints nothing until GitHub has made the run. Where the maintainer asks
+for a run before the landing:
+
+- **A workflow on the default branch** runs a branch's change by
+  `gh workflow run FILE --ref BRANCH`.
+- **A new workflow** is not found by that command yet. Push a throwaway branch whose copy of the
+  file names that branch under `push`, as a push runs the file of its own commit.
 
 [stack]: https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests
