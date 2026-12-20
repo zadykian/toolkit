@@ -41,10 +41,57 @@ Write the brief so that the agent needs nothing else. It gives:
 - the stop condition;
 - the form of the report and its cap, 300 words, and the file for any detail.
 
+Give a fixer 2 or 3 findings, with their tests and gates, as one of 4 to 6 runs past its turns.
+Ask it for a handoff after each finding, and for batched commands.
+
+## The bans
+
+The `lean` agents' own files hold these. A brief for any other agent gives them:
+
+- No `git config` write. Without `extensions.worktreeConfig`, a linked worktree writes the shared
+  `.git/config`, and every checkout then commits under it. A throwaway identity goes by
+  `git -c user.name=NAME -c user.email=EMAIL` on each command.
+- No `git stash` beside other worktrees: one stack serves them all, so two agents swap their
+  uncommitted work. Copy files aside instead.
+- No kill by name or pattern, such as `pkill -f`, and no cleanup of the machine. An agent stops a
+  process it started alone, by its id.
+- No push. The session merges the work and pushes it.
+
+Where a session commits as someone else, `git config --show-origin --get-regexp '^user\.'` shows
+which file set the identity.
+
+## Slices of one branch
+
+- Keep the core whose design is hard, and hand off the independent slices, such as docs, test
+  matrices and small steps. A new task with an open investigation goes to an agent whole.
+- Each agent adds its own worktree from a WIP commit of the branch, as
+  `git worktree add DIR -b wt/SLICE SHA`, and commits there.
+- An agent that writes tests changes no production code, and reports a bug it suspects with its
+  fixture.
+- Take each slice by `git cherry-pick`, and fold it into the plan's order with
+  `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash`. Check that the
+  folded tree equals the tip before the fold, then remove the slices' worktrees.
+
 ## Results
 
 - Spot-check one claim of the result against the source. Do not redo the work.
+- After a build by several agents, audit each item of the plan against the code, not against the
+  reports, which call work complete that is not.
+- Judge an agent's work by what is on disk: its commits, `git status` and its files.
 - Read a long result from its file with `jq` or `grep`, never `cat`.
+- A guess of an agent's, such as "a flake", is no fact. Check it against the run's branch and its
+  next commit before it goes into a question to the user.
+- Where an agent stops at its turn limit, read its worktree first. Then resume it by `SendMessage`
+  with a narrow ask, or finish by hand, as a third resume costs more than the work.
+- A workflow's agent takes no `SendMessage`. An agent that you may resume goes by the Agent tool.
+
+## Merging parallel work
+
+- Run a large task as stages in sequence in one worktree, rather than as one large agent.
+- Merge every agent's tip in a detached scratch checkout, and build and test it before a push. A
+  merge without a conflict can still fail to build.
+- Merge branches that touch the same files in stages, and build and test after each. Read each
+  conflict for what it means, as a textual merge can undo a fix.
 
 ## At once
 

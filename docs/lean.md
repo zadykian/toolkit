@@ -70,6 +70,12 @@ it, and how to read the result. Claude uses it as it spawns a subagent.
   an 8-core one.
 - **A queue kept by hand.** Past `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, the Agent tool refuses a
   spawn and queues none.
+- **2 or 3 findings to a fixer.** Of 8 fix lanes of 4–6 findings, with tests and gates, 5 ran past
+  100 turns and handed back nothing.
+- **No `git config` write.** One write in a scratch worktree made hundreds of commits under a
+  throwaway identity, some merged, and the history had to be rewritten.
+- **An audit after a build.** A fresh auditor read every item of a plan against the code, and found
+  8 gaps in 49 items that the agents' reports called complete.
 
 ## fan-out
 

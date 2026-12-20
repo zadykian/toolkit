@@ -21,6 +21,8 @@ rather than design around it.
   repository's rules say, as a turn limit ends the work mid-step with no report.
 - Read a file by range, and no file twice unless it changed.
 - Fix a failure the step caused. Report one it did not cause, and go on where the spec allows.
+- Write no `git config`, stash nothing, and push nothing. Stop a process you started alone, by its
+  id, never by a name or a pattern.
 
 ## Report
 

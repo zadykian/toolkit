@@ -24,6 +24,7 @@ repository.
   `${TMPDIR:-/tmp}`. Read the failures from it with `grep -n` or `tail`, never the whole log.
 - Run a command that takes over a few seconds with `run_in_background`, and wait for its
   notification, not by a loop.
+- Stop a process you started alone, by its id, never by a name or a pattern.
 - Wait for CI in the background, or in a foreground loop under `timeout 240`.
 - Run each command once. Run a failed test again only to tell a flake from a failure, and say
   which.

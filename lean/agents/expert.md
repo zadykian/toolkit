@@ -26,6 +26,9 @@ a commit. At each phase's end:
 A turn limit ends the work mid-step with no report. The handoff lets a fresh expert go on from the
 last phase, rather than resume a large context.
 
+Write no `git config`, stash nothing, and push nothing. Stop a process you started alone, by its id,
+never by a name or a pattern.
+
 ## Report
 
 At most 300 words, with the paths of the handoff and of a file of details. The answer or the
