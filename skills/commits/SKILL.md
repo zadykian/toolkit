@@ -71,7 +71,11 @@ trailers are a last paragraph of footers that are each `Token: value`.
 
 **Footers** (optional): one blank line after the body (or the header, if there is no body). Each
 footer is `Token: value` or `Token #value`, and tokens use `-` instead of spaces: `Refs: #412`,
-`Reviewed-by: Name`, `Co-authored-by: Name <email>`.
+`Reviewed-by: Name`, `Co-authored-by: Name <email>`. A model's `Co-Authored-By:` trailer names the
+model that wrote the commit, so a commit that a subagent makes names the subagent's model, and a
+stack may mix them.
+
+A message names nothing that only your own notes resolve, such as a review finding's number.
 
 **Breaking changes** (SemVer MAJOR): put `!` in the header and add a footer
 `BREAKING CHANGE: <what changed and what callers must do>`. The token must be uppercase;
@@ -107,8 +111,13 @@ For each planned commit:
 
 1. Make the smallest edit that completes it.
 2. Run the build and the relevant tests.
-3. Stage only its files with `git add <paths>`, then check `git diff --cached --stat`.
+3. Stage only its files with `git add <paths>`, never `git add -A` or `git commit -a`. Check
+   `git status --short` and `git diff --cached --stat`.
 4. Commit with a Conventional Commits message.
+
+A changed file that you did not change is another session's work, or the user's: leave it
+unstaged, and report a gate it breaks. For work that runs over several commands, make a work tree
+of its own, `git worktree add DIR BRANCH`, so that no other session's checkout moves it.
 
 The shell is non-interactive. Never run `git add -p`, `git add -i`, or a bare `git rebase -i`.
 Instead:
@@ -124,6 +133,10 @@ Instead:
   ```sh
   GIT_SEQUENCE_EDITOR="perl -pi -e 's/^pick <sha7>/reword <sha7>/'" GIT_EDITOR="cp /tmp/msg.txt" git rebase -i --update-refs <base>
   ```
+
+- Rewording many commits by a filter, such as `git filter-branch --msg-filter`: drop each line of
+  blanks alone, which a body's rules read as neither blank nor text. Check every message after,
+  and diff each tree against a backup ref, to show that the messages alone changed.
 
 ## 4. Verify
 
@@ -151,12 +164,25 @@ types='feat|fix|refactor|perf|test|docs|style|build|ci|chore|revert'
 git log --format=%s <base>..HEAD | grep -vE "^($types)(\([a-z0-9._/-]+\))?!?: [^ ]"
 git log --format=%s <base>..HEAD | awk 'length > 72'
 
-# Every commit builds and passes tests
-git rebase --exec '<build && test>' <base>
+# Every commit builds, passes its tests and its lint gates
+git rebase --exec 'unset GIT_DIR; <build && test && lint>' <base>
 ```
 
 If the suite is slow, run build plus affected tests per commit, and the full suite on the tip.
 If `--exec` stops on a commit, fix that commit (`git commit --amend`), then `git rebase --continue`.
+
+- Lint each commit, prose gates too, not the tip alone. A fix folded in can merge cleanly and
+  still break a later commit. It can push a file over its cap at a middle commit alone, or leave a
+  field unused until a later one. Blame picks a fold's commit by a changed line. It sees no
+  deleted line and no use of a symbol, so a fix can land below the commit that defines what it
+  needs.
+- In a linked work tree, `--exec` exports `GIT_DIR` to its command. So a test that runs git in a
+  repository of its own reaches the real one, where it can set `core.bare` or commit. Hence the
+  `unset`. Give a test's git an environment of its own, and check `git config core.bare` and
+  the reflog after a run.
+- A rebase that changes no content, of branches already in review, needs no run per commit: push
+  with leases, and let CI check the pull requests.
+
 Fix a header that doesn't conform before reporting, and answer a size's question (hard rule 3).
 
 In CI, the toolkit's [`commits`][commits-action] action warns on a pull request whose commits
