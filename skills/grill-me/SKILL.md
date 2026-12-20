@@ -2,7 +2,8 @@
 name: grill-me
 description: >-
   Interview the user, round by round, until a plan, decision or idea is understood by both. Use
-  when the user asks to be grilled, or wants to stress-test their thinking.
+  when the user asks to be grilled, wants to stress-test their thinking, or asks you to judge a
+  proposal.
 ---
 
 # Grill me
@@ -64,6 +65,12 @@ inline, as it needs a file or a command. Where it needs a larger read, hand it t
 `delegate` says, and do not block on it. A running lookup is an unsettled prerequisite, so only
 the questions downstream of it wait. Ask the rest of the frontier now. The decisions are the
 user's: put each to them and wait.
+
+## A proposal to judge
+
+Where the user asks you to judge, assess or analyse a proposal, such as a new rule, reply with an
+analysis. Say how it would work, what it costs and what would improve it, then stop. Edit no file in
+that turn, even where the request names a pull request to follow: the user picks a version first.
 
 ## Done
 
