@@ -88,6 +88,10 @@ When designing an interface, ask:
   past the interface means the module has the wrong shape.
 - **One adapter makes a hypothetical seam. Two make a real one.** Add a seam only where something
   varies across it.
+- **The simplest correct design first.** A design weighs simplicity and reliability against the
+  guarantees the caller needs, not the most defensive option. A counter, a layer, an abstraction
+  or a dependency more earns its place against a simpler design, with the trade-off stated. None
+  comes for modernity or looks alone, nor where it leaves in place the part it came to replace.
 
 ## Designing for testability
 
@@ -100,6 +104,9 @@ A good interface makes testing natural:
    can be checked only by reading the cart after.
 3. **Keep the surface small.** Fewer methods need fewer tests, and fewer parameters need less
    setup.
+4. **Return the errors with the result.** A function that collects errors as it works returns
+   them beside its result, as `(data, errors)`, never as a property to read after the call. A read
+   after the call couples the caller to the order of calls, and a caller forgets it.
 
 ## Relationships
 

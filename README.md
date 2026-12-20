@@ -83,6 +83,12 @@ Claude Code updates a third party's marketplace only where `autoUpdate` is on, o
 `/plugin marketplace update zadykian`. The `"ref"` holds it at a release, as `main` may hold
 changes not yet released: name that release's tag in place of `vX.Y.Z`.
 
+On Claude Code 2.1.341, a session started by hand clones the marketplace again at a moved
+`"ref"`, while `claude -p` and `claude plugin marketplace update` do not. A ref to a tag not yet
+released keeps the cached marketplace, and the first start after the release fetches it. A moved
+ref updates no installed bundle: run `claude plugin update NAME@zadykian --scope project` for
+each.
+
 One skill alone, with [gh](https://cli.github.com/) 2.90 or later, copied into the repository's
 `.claude/skills`, where it runs as `/land`:
 

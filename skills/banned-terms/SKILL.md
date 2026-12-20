@@ -109,7 +109,7 @@ now:
 
 | Instead of                         | Write                                   |
 | ---------------------------------- | --------------------------------------- |
-| `StringHelper`                     | `Slugifier`, or `escapeHtml`            |
+| `StringHelper`                     | `slugify`, or `escapeHtml`              |
 | `utils.py`, of dates and paths     | `dates.py` and `paths.py`               |
 | `processStuff(items)`              | `chargeOrders(orders)`                  |
 | "Add tests, docs, etc."            | "Add tests and docs."                   |
@@ -117,6 +117,15 @@ now:
 | "It no longer retries."            | "It fails on the first error."          |
 | `previouslyFocused`                | `returnFocusTo`                         |
 | "The link is no longer valid."     | "The link has expired."                 |
+
+## Agent nouns
+
+In any language, name a new type for what it holds or gives, not for an agent that does the work:
+`Description`, `Classification` and `Scan`, not `Describer`, `Classifier` and `Scanner`, nor
+`Descriptor`. Such a name says that something acts, and leaves out what comes of it. A
+single-method interface named for its method stays, as Go's `io.Writer` and `fmt.Stringer` do,
+and so does an existing name, as [Scope](#scope) says. The action
+holds no word of this rule, as a list of words would match those interfaces too.
 
 ## Scope
 

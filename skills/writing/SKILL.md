@@ -134,6 +134,9 @@ The help, errors, prompts and log lines that a program shows a person keep to th
 - Sentences of 30 words or fewer, counted outside code spans (`Microsoft.SentenceLength`).
 - Files of 300 lines or fewer, and prose wrapped at 100 columns, in Markdown and comments alike.
 - An agent context file of 200 lines or fewer.
+- A page near its cap splits by subject, into pages that each stand alone with a purpose of their
+  own, and each link to a part that moves follows it. Never cut a `NAME-2.md` or a page continued
+  in another: it passes the cap and leaves one text across two files.
 - A command's long help of 3 sentences or fewer, and an error of one, its fix aside.
 - No wordy phrase (`write-good.TooWordy`), such as `it is`, `however`, `multiple`, `in order to`,
   `additional`, `minimum` or `type of`.

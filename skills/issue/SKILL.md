@@ -70,6 +70,17 @@ A layer, a file or a step toward a behavior is no purpose, and takes no issue of
 the cap cut one. A body over it loses words first, then the detail that its pull request can
 carry. Where it still runs over, look for a second purpose in it, and cut there.
 
+Before you post a body near the cap, list what the draft dropped. A dropped fact stays where it
+changes what the implementer does or what the maintainer decides. Such are where a fix goes, a
+decision's cost, a trap and a list of sites. Where it cannot fit, cut by purpose into an
+umbrella and its sub-issues, never by trimming it. Data that no field holds, such as a diagram, a
+table or points not yet tested, goes in a comment on the issue. The reply says what was cut, if
+anything.
+
+Name another owner's issue in plain words, never as `OWNER/REPO#N` or its URL, as a link puts a
+cross-reference on that issue. Never predict an issue's
+number, as a hidden or deleted one shifts it: read it from what `gh issue create` prints.
+
 Each issue keeps to this section, its cap included.
 
 ```markdown
@@ -113,3 +124,16 @@ gh api repos/OWNER/REPO/issues/UMBRELLA/sub_issues -F sub_issue_id="$id"
 ```
 
 Reply with each issue's URL.
+
+## 5. Close a duplicate
+
+Close a duplicate by GitHub's duplicate reason, linked to its twin, never as not planned, even
+when asked to close it as not planned. Where `gh issue close --reason` offers no duplicate, close
+it by GraphQL, with both ids from `gh api repos/OWNER/REPO/issues/N --jq .node_id`:
+
+```sh
+gh api graphql -f query='mutation { closeIssue(input: {issueId: "DUP_ID",
+  stateReason: DUPLICATE, duplicateIssueId: "TWIN_ID"}) { issue { stateReason } } }'
+```
+
+A comment before it names the twin and says what happened.

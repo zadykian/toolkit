@@ -52,7 +52,13 @@ printed, and stop.
 [main.json](main.json) holds it: active, on `~DEFAULT_BRANCH`, with no bypass actor.
 
 - `deletion` and `non_fast_forward`: nobody deletes the branch or force-pushes to it.
-- `required_signatures`: each commit is signed.
+- `required_signatures`: each commit is signed. A commit that GitHub's contents API makes fails
+  it, as it comes unsigned: commit locally with a signing key, and push. Where it refuses a push
+  whose key and address are verified, GitHub may have hidden the author's account. Then
+  `https://api.github.com/users/NAME` answers 404 to a request with no token, and the author's
+  token gets 60 REST calls an hour and no GraphQL. The commit, posted with its `signature` to
+  `repos/OWNER/REPO/git/commits`, gets a `verification.reason` of `no_user`. Only GitHub's
+  support restores the account.
 - `pull_request`: a change lands by a pull request, by the `merge` method alone, with each review
   conversation resolved. `required_approving_review_count` is the repository's own: 0 where one
   maintainer works alone.

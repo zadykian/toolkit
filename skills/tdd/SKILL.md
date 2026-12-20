@@ -64,6 +64,8 @@ show. The skill is a reference to consult, not a session to run.
   fix the structure of the tests before you understand the implementation. Work in **vertical
   slices**: one test, then one implementation, and repeat. Each test is a **tracer bullet** that
   responds to what the last cycle taught you.
+- **A test hook in production code**: a flag, a callback or a branch that only a test sets. A race
+  test drives the implementation's internal seams or the order of its calls instead.
 
 ## Rules of the loop
 

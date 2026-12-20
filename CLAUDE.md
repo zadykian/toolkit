@@ -52,6 +52,11 @@ counted as errors.
   checks the raise. A break says what a repository must change in its commit's
   `BREAKING CHANGE:` footer, which the release's notes give.
 - The repository is public: no secret, employer's name, internal host or address goes in.
+- A file the toolkit ships, such as a template that `tools/pin` writes, passes every lint rule of
+  the repositories that copy it. Where it fails one, change the file, and the skill's rule and its
+  check with it where they must. Never ship it with an exclusion or a disable directive: those
+  repositories refuse both, and rumdl reads the words after a directive as rule names. Test the
+  file against their gates before you propose an exception.
 - Prose keeps to the [writing](skills/writing/SKILL.md#the-caps-and-vale) skill, as Vale, rumdl and
   `tools/sizecheck` check it.
 

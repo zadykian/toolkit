@@ -30,6 +30,16 @@ Anything you control is not mocked.
 - Each test loads the data it needs. No test reads a copy of real data.
 - A file system needs no container: a temporary directory of the test's own is the real one.
 - Where no instance can run, the test is skipped and says why. A stand-in never takes its place.
+- Publish each container on loopback alone, as `127.0.0.1:HOST:CONTAINER`. The bare
+  `HOST:CONTAINER` binds every interface, and a test service's well-known password then opens it
+  to anyone: one on a public address was taken over within a day. Read the ports of a compose
+  file before you start it, generated ones too, and check them after with `ss -ltn`.
+- Where several sessions on one host must share one environment, such as a compose project on
+  fixed ports, their runs take one lock in turn. The lock sits where each session sees it, as
+  `flock -o /tmp/NAME.lock CMD`. Without `-o`, a daemon that the command starts inherits the
+  lock, and holds it long after the run.
+- A failure to bind a port is no flake until the shared service's log holds no
+  `address already in use`.
 
 A network alone does not make a service yours: a third party's service is still mocked.
 
