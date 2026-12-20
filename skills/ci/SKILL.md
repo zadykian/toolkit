@@ -218,5 +218,8 @@ for a run before the landing:
   `gh workflow run FILE --ref BRANCH`.
 - **A new workflow** is not found by that command yet. Push a throwaway branch whose copy of the
   file names that branch under `push`, as a push runs the file of its own commit.
+- **A repository's first workflow** runs on no pull request while the default branch holds no
+  workflow at all: its checks never start. Have the maintainer land that pull request without
+  them, then require its checks in the ruleset, as `repo-settings` sets it.
 
 [stack]: https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests
