@@ -81,8 +81,8 @@ main ← feat/retry-1-gateway ← feat/retry-2-checkout
 - A PR holds no merge commit, bar those of an integration branch's own PR. Catch up with `main`
   by rebasing from the top branch, never by merging it in:
   `git fetch origin && git rebase --update-refs origin/main`.
-- Push and open PRs only when the user asked for it. Push each branch with
-  `git push --force-with-lease origin <branch>`. Open each PR against the branch below it, as a
+- Push and open PRs only when the user asked for it. Push one branch at a time, bottom first,
+  with `git push --force-with-lease origin <branch>`. Open each PR against the branch below it, as a
   draft where the change takes two or more:
   `gh pr create --draft --base feat/retry-1-gateway --head feat/retry-2-checkout`.
 - Link the open PRs as one stack, bottom first:
@@ -96,6 +96,8 @@ main ← feat/retry-1-gateway ← feat/retry-2-checkout
 - Once a lower PR lands, GitHub retargets the next one and rebases the rest. Before editing again,
   fetch them and move each local branch to its remote one, the top branch last: `git fetch origin`,
   then `git switch -C <branch> origin/<branch>` for each.
+- Before a base moves, by a reorder, a rebase or a branch deleted, read [restack.md](restack.md):
+  GitHub can merge or close a PR under it, and a merged PR never reopens.
 
 PR titles use the Conventional Commits header format too, as `commits` sets it. The commit that
 lands a PR carries its title: a merge commit in its body, a squash merge as its header. A breaking
@@ -131,7 +133,13 @@ BREAKING CHANGE: what changed, and what callers must do.
 
 - `# {NAME}` comes first: the pull request's title, word for word, and the description's one
   level-1 heading.
-- `## Problem` follows it: one to three sentences, and the issue it closes, if any.
+- `## Problem` follows it: one to three sentences, and the issue it closes, if any. A PR that
+  closes none, such as a sub-issue's onto its integration branch, names its issue there:
+  `Part of #13.`
+- GitHub closes each issue that a closing keyword names anywhere in the body, `Closes #12`,
+  `fixes #12` or `resolves #12`, once the PR lands on the default branch. So a keyword goes in
+  `## Problem` alone, before the PR's own issue. Elsewhere write `for #12` or `Part of #12`, and
+  grep the body for the keywords before you post it.
 - `## Changes` holds bullets by behavior, not by file. Views of the change's shape may follow
   them, as many as help a reviewer. Each is a code block after a line of text: a `diff` of a shape
   that exists, a plain block of a new one, or a Mermaid diagram.
@@ -199,6 +207,12 @@ on a PR that breaks these rules. Neither blocks the merge.
 
 Finish with each PR's branch, title, counted size, and commits (hash and subject), plus any rule you
 couldn't follow and why.
+
+The user merges. Stop at "ready to merge", and give the command that lands it, as `land` runs it.
+Merge only where the user asks for it in that turn, and only the PRs they name. Where their merge
+command fails, give the command that fixes it, and run none. Merging into an integration branch
+that your own build cut is the one exception, as [integration-branch.md](integration-branch.md)
+says.
 
 **Repository rules.** Every rule here holds in every repository. Its CLAUDE.md names only facts,
 such as the build and test commands that section 5 runs, and the paths of its tests, docs and
