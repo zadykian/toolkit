@@ -37,9 +37,11 @@ Write the brief so that the agent needs nothing else. It gives:
 
 - the goal, and what is ruled out, such as a path, an approach or a finding already known;
 - the paths to read, and never their contents, as the agent reads them itself;
-- the scope: what it may change, and what it leaves;
+- the scope: what it may change, and what it leaves, such as the plan, which it reads alone;
+- the exact test targets, as paths checked to exist. An empty path can widen a test run to the
+  whole suite;
 - the stop condition;
-- the form of the report and its cap, 300 words, and the file for any detail.
+- the form of the report and its cap, 300 words, what is left undone, and the file for any detail.
 
 Give a fixer 2 or 3 findings, with their tests and gates, as one of 4 to 6 runs past its turns.
 Ask it for a handoff after each finding, and for batched commands.
@@ -56,9 +58,21 @@ The `lean` agents' own files hold these. A brief for any other agent gives them:
 - No kill by name or pattern, such as `pkill -f`, and no cleanup of the machine. An agent stops a
   process it started alone, by its id.
 - No push. The session merges the work and pushes it.
+- No change to a test environment that other agents share.
 
 Where a session commits as someone else, `git config --show-origin --get-regexp '^user\.'` shows
 which file set the identity.
+
+## Worktrees
+
+- Inside a worktree, prefix no command with a `cd` to the main checkout. The command then runs
+  there, while Edit and Write still change the worktree.
+- `EnterWorktree` branches from the default branch, so reset the worktree to the work's base once
+  it exists.
+- `ExitWorktree` counts the commits it would discard against the default branch. Before a discard,
+  check `git log BRANCH --not origin/BASE`.
+- A background session refuses a write to the shared checkout, the plan's file too, so enter the
+  worktree before the first write.
 
 ## Slices of one branch
 
