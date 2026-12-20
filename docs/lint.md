@@ -52,6 +52,25 @@ lint-file: vale rumdl shell sizecheck
 lint-tree: lint
 ```
 
+### Traps in a gate
+
+A gate must not pass having checked nothing, nor fail on what the branch did not cause:
+
+- In POSIX sh, a pipe keeps the status of its last command alone. So `git ls-files | while read`
+  reads nothing and passes where git fails. Write the list to a file, `git ls-files >"$list" || die`,
+  then read the file. A gate given no file fails, or says that it checked none.
+- On a push to the default branch, the checkout is the branch's head, so `BASE..HEAD` is empty and
+  a gate of commit messages reads none. Take the push's `before` SHA, and handle the zeros of a new
+  branch.
+- A scan of secrets over `--all` reads stashes and other branches, where the branch can fix
+  nothing. Keep `lint-tree`'s scan to the commits since `BASE`, and the full scan to CI.
+- A finding that predates the branch, such as one already on `main`, sends Claude to fix what it
+  did not cause. Scope the gate to the branch, or fix `main` first.
+- An EditorConfig section whose glob holds a `/` matches from the file's own directory alone. So
+  `[{*.plist,src/*.json}]` checks the root's plists alone: give `[*.plist]` a section of its own.
+- gitleaks' `private-key` rule fires where one commit adds two `BEGIN ... PRIVATE KEY` lines to a
+  file, a test's fake keys too. Add one a commit, or build the fake key as the test runs.
+
 ### The vouch rule
 
 The gates run the tree's own code, such as its makefiles and `tools/`, and the hooks run them
