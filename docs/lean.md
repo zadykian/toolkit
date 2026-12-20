@@ -170,6 +170,9 @@ forms it accepts. It needs `jq`, and allows where `jq` is missing or its input d
 test is a pattern on the command, so a poll in a script file, or one built by another command,
 passes.
 
+A poll prints a line on its command's failure, as one that hid its errors watched a pull request
+for 30 minutes and reported nothing.
+
 [cost]: ../skills/cost/SKILL.md
 [delegate]: ../skills/delegate/SKILL.md
 [fan-out]: ../skills/fan-out/SKILL.md
