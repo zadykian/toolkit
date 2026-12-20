@@ -67,10 +67,13 @@ run again.
 
 ## A rebased stack
 
-Rebase only when the maintainer asks, and never an integration branch (below). A stack's
-branches are linear: each on the one below, and the bottom on main. Rebase from the top branch,
+Rebase only when the maintainer asks, and an integration branch only as
+[below](#an-integration-branch) says. A stack's branches are linear: each on the one below, and
+the bottom on main. Rebase from the top branch,
 never merging main in, with `git rebase --update-refs origin/main`, and sign each commit it
-writes, as the ruleset requires. Then push each branch with its old head as the lease:
+writes, as the ruleset requires. Then push one branch at a time, bottom first, each with its old
+head as the lease. A push of several branches moves a pull request's head and base at once, which
+runs its checks twice:
 
 ```sh
 git push origin --force-with-lease=BRANCH:OLD_SHA BRANCH
@@ -87,9 +90,30 @@ steps:
 - **Each sub-issue merged.** `gh pr list --base BRANCH --json number` lists none open, BRANCH
   being its head branch. The pull request is ready, so its long jobs have run. Post-merge jobs
   have not, and first run on main once it lands.
-- **Never rebase it.** A rebase rewrites the merges that GitHub signed. Where it lacks main's
-  head, merge main in on BRANCH, sign the merge, and push it:
-  `git merge origin/main && git push origin BRANCH`. The checks run again.
+- **No rebase.** A rebase rewrites the merges that GitHub signed. Where it lacks main's head,
+  merge main in on BRANCH, sign the merge, and push it:
+  `git merge origin/main && git push origin BRANCH`. The checks run again. Its history changes
+  only on a plan that the maintainer approves, as the integration branch's page of
+  `pull-requests` says.
+
+## Clean up
+
+Before you delete a branch, a work tree or a backup ref after a landing, list what each holds that
+main lacks, by subject, not by ancestry. GitHub rebases the branches above a landed one, so their
+SHAs change, and ancestry misleads both ways:
+
+```sh
+git log --format=%s REF --not origin/main
+git cherry origin/main REF       # a + marks a patch that main lacks
+```
+
+- Delete only what the maintainer approves, from a list of candidates in groups. Keep each ref
+  whose commits landed nowhere.
+- A work tree goes only once `git status --short` in it prints nothing.
+- A landed branch that git calls unmerged, as `git branch -d` refuses it, goes by
+  `git branch -D`, once each `+` patch is shown to be in main by another commit.
+- Delete a remote branch with its head as the lease:
+  `git push origin --force-with-lease=BRANCH:SHA --delete BRANCH`.
 
 ## Release
 
