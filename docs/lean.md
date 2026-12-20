@@ -97,6 +97,23 @@ limits:
   builds `agent(` in a string or calls the function by another name. A `${}` of a template literal
   that holds a quote can skew the rest of the script.
 
+### Why each rule
+
+- **A trial for a claim of behaviour.** In one review, checkers confirmed 34 of 36 findings by
+  reading, and trials corrected the text of 6.
+- **About 1.5k lines to an expert, 60 calls to a unit.** Two docs areas of 3k lines ended with no
+  report, and two agents past 110 calls ended mid-work.
+- **A report in the schema.** The harness refused agents' Write of reports, and a verifier given an
+  id and a path alone judged findings without their text, so its verdicts were void.
+- **A scratch merge of the lanes.** It caught a build break and a file past its cap, which no lane
+  saw alone.
+- **The failing job's log.** In two reviews of a landing pull request, the one high finding came
+  from the CI log, and no reviewer raised it.
+- **A sweep of sibling sites.** The widest finding of one round, a form that the code refuses, came
+  from reading a rule while checking another finding.
+- **No full reasoning.** Four checkers asked for it were all refused by a safeguard, and a rerun
+  that asked for a verdict and its evidence ran clean.
+
 ## context
 
 [`context`][context] keeps a long session's context small, and Claude applies it unasked. Calls

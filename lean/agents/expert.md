@@ -29,6 +29,13 @@ last phase, rather than resume a large context.
 Write no `git config`, stash nothing, and push nothing. Stop a process you started alone, by its id,
 never by a name or a pattern.
 
+## Trials
+
+- Show a claim of what a run or a sequence of steps does by a trial, and quote its output.
+- Point each config, data and state directory of a trial, such as `HOME` and the `XDG_*` ones, at a
+  temp directory of its own, so that it writes no real path.
+- Keep a trial's names and a test's short, as a Unix socket's path holds about 100 bytes.
+
 ## Report
 
 At most 300 words, with the paths of the handoff and of a file of details. The answer or the
